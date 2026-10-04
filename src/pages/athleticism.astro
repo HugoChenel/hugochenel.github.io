@@ -109,7 +109,10 @@ const competitionGroups = [
     group: "Hyrox",
     image: "/assets/images/athleticism/Hyrox1.jpg",
     links: [{ label: "All races", href: "https://www.hyresult.com/athlete/hugo-chenel?tab=races" }],
+    tabs: ["Open Solo", "Open Doubles"],
     races: [
+      { event: "Maastricht, Netherlands", flag: "🇳🇱", date: "September 2026", category: "Open Doubles", result: "01:02:12", href: "https://results.hyrox.com/season-9/?content=detail&fpid=search&pid=search&idp=LR3MS4JI582602&lang=EN_CAP&event=HD_LR3MS4JI183B&pidp=ranking_nav&search%5Bname%5D=Chenel&search%5Bfirstname%5D=Hugo&search%5Bsex%5D=M&search%5Bage_class%5D=%25&search%5Bnation%5D=%25&search_event=HD_LR3MS4JI183B" },
+      { event: "Bordeaux, France", flag: "🇫🇷", date: "September 2026", category: "Open Solo", result: "01:10:36", href: "https://results.hyrox.com/season-9/?content=detail&fpid=search&pid=search&idp=LR3MS4JI591309&lang=EN_CAP&event=H_LR3MS4JI17D6&pidp=ranking_nav&search%5Bname%5D=Chenel&search%5Bfirstname%5D=Hugo&search%5Bsex%5D=M&search%5Bage_class%5D=%25&search%5Bnation%5D=%25&search_event=H_LR3MS4JI17D6" },
       { event: "Toulouse, France", flag: "🇫🇷", date: "March 2026", category: "Open Solo", result: "01:07:55", href: "https://results.hyrox.com/season-8/?content=detail&fpid=search&pid=search&idp=LR3MS4JI491135&lang=EN_CAP&event=H_LR3MS4JI134E&pidp=ranking_nav&search%5Bname%5D=Chenel&search%5Bfirstname%5D=Hugo&search%5Bsex%5D=M&search%5Bage_class%5D=%25&search%5Bnation%5D=%25&search_event=H_LR3MS4JI134E" },
       { event: "Bordeaux, France", flag: "🇫🇷", date: "November 2025", category: "Open Solo", result: "01:11:47", href: "https://results.hyrox.com/season-8/?content=detail&fpid=search&pid=search&idp=LR3MS4JI4154BA&lang=EN_CAP&event=H_LR3MS4JIFB6&pidp=ranking_nav&search%5Bname%5D=Chenel&search%5Bfirstname%5D=Hugo&search%5Bsex%5D=M&search%5Bage_class%5D=%25&search%5Bnation%5D=%25&search_event=H_LR3MS4JIFB6" },
       { event: "Paris, France", flag: "🇫🇷", date: "October 2025", category: "Open Solo", result: "01:12:45", href: "https://results.hyrox.com/season-8/?content=detail&fpid=search&pid=search&idp=LR3MS4JI3F5D7B&lang=EN_CAP&event=H_LR3MS4JID5E&pidp=ranking_nav&search%5Bname%5D=Chenel&search%5Bfirstname%5D=Hugo&search%5Bsex%5D=M&search%5Bage_class%5D=%25&search%5Bnation%5D=%25&search_event=H_LR3MS4JID5E" },
@@ -173,7 +176,7 @@ const physiologyCategories = [
     metrics: [
       { label: "Body fat percentage", value: "8.5–9.5%" },
       { label: "Grip strength", value: "72 kg" },
-      { label: "Grip endurance (dead hang)", value: "2:13" },
+      { label: "Grip endurance (dead hang)", value: "2:48" },
     ],
   },
   {
@@ -191,7 +194,7 @@ const foundations = [
   { num: "2", title: "HIIT & anaerobic capacity", body: "Mixing steady-state endurance work with high-intensity interval training is ideal to improve VO₂ max and lactate threshold, thus transforming your anaerobic capacity. It can be in various forms, from sprint intervals to CrossFit WODs." },
   { num: "3", title: "Aerobic base & cardio conditioning", body: "I highly value building a strong aerobic base for sustained endurance. I incorporate low-intensity and long-duration aerobic sessions to build an efficient cardiovascular base, which supports various body processes (recovery, fat metabolism) and provides a foundation for higher-intensity efforts." },
   { num: "4", title: "Periodized training", body: "Cycle through different training focuses such as endurance, strength and power phases to allow for recovery and adaptation. I align training phases with specific athletic goals of the period." },
-  { num: "5", title: "Mobility & movement quality", body: "I highlight the importance of natural functional movement to prevent injuries and improve overall performance. That's why I dedicate time to mobility work to improve range of motion, with or without weight." },
+  { num: "5", title: "Mobility & movement quality", body: "I highlight the importance of natural functional movement to prevent injuries and improve overall performance. That's why I dedicate time to mobility work to improve range of motion, with or without weight, including dead hanging and reverse planks to decompress the spine and open the shoulders." },
   { num: "6", title: "Functional training", body: "The incorporation of functional movement patterns ensures that skills are practical and transferable to real-life situations. By incorporating compound lifts, the body is trained as a cohesive unit rather than isolating muscles, which greatly improves coordination, balance and strength. Varying exercise inclination, hand positioning and equipment type (barbells, dumbbells, kettlebells) adds layers of complexity that challenge the body in meaningful ways." },
   { num: "7", title: "Recovery", body: "Recovery is an essential component to maintain high performance over the long term. Sleep and adequate nutrition are the most important, but I also include frequent cryotherapy and sauna sessions as well as daily breathwork. Evaluating your current state before training is a good idea with CNS tap tests based on reaction time and RHR/HRV monitoring using Whoop, Oura ring or Garmin." },
   { num: "8", title: "Nutrition", body: "Find an individualized diet that supports your performance rather than jumping on any generic diet. Nutrient timing can be important (carb backloading in my case). Balance macronutrients to match training intensity. Incorporate unprocessed whole foods and consider intermittent fasting or fasted training to enhance metabolic flexibility." },
@@ -201,10 +204,10 @@ const foundations = [
 
 const schedule = [
   { day: "Monday",    split: true,  am: { focus: "Threshold training", detail: "20–30 min continuous tempo" }, pm: { focus: "Strength — Push", detail: "Bench press, military overhead press, dips, standing shoulder press, lateral/front dumbbell raises, tricep extensions, push-ups, rope climbing" } },
-  { day: "Tuesday",   split: true,  am: { focus: "Easy run or cycling (Zone 2)", detail: "60–120 min" }, pm: { focus: "Strength — Pull", detail: "Barbell row / T-row, pull-ups, muscle-ups, pull-down, chin-ups, curl" } },
+  { day: "Tuesday",   split: true,  am: { focus: "Easy run or cycling (Zone 2)", detail: "45–90 min" }, pm: { focus: "Strength — Pull", detail: "Barbell row / T-row, pull-ups, muscle-ups, pull-down, chin-ups, curl" } },
   { day: "Wednesday", split: false, focus: "Interval training (Zone 5)", detail: "VMA 10 × 400m, Norwegian 4×4 protocol" },
-  { day: "Thursday",  split: true,  am: { focus: "Easy run or cycling (Zone 2)", detail: "60–120 min" }, pm: { focus: "Explosive power", detail: "Power clean, thruster, clean & jerk, snatch" } },
-  { day: "Friday",    split: true,  am: { focus: "Threshold training", detail: "20–30 min continuous tempo" }, pm: { focus: "Strength — Legs & Core", detail: "Back/front/pistol/split ATG squat, lunges, tibialis raises, ATG calf raises, step-ups, Nordic hamstring curl, planks, hollow body hold, leg raises, backward sled drag" } },
+  { day: "Thursday",  split: true,  am: { focus: "Easy run or cycling (Zone 2)", detail: "45–90 min" }, pm: { focus: "Plyometrics + Explosive power", detail: "Pogo jumps, box jumps, broad jumps, depth jumps, power clean, clean & jerk, snatch, thruster" } },
+  { day: "Friday",    split: true,  am: { focus: "Sprints", detail: "6–10 × 60–100 m with full recovery of 3+ minutes" }, pm: { focus: "Strength — Legs & Core", detail: "Back/front/pistol/split ATG squat, lunges, tibialis raises, ATG calf raises, step-ups, Nordic hamstring curl, planks, hollow body hold, leg raises, backward sled drag" } },
   { day: "Saturday",  split: false, focus: "HIIT", detail: "CrossFit WOD, rowing, jump rope, assault bike, plyometric box jumps, kettlebell swings, sled push/pull, wall ball, sprints" },
   { day: "Sunday",    split: false, focus: "Recovery", detail: "Sauna, cold plunge or isolation tank" },
 ];
@@ -300,7 +303,7 @@ const trainingTools = [
 
     <!-- Intro -->
     <section class="intro-section">
-      <p class="intro-para">In developing my training philosophy, I was influenced by some of the most respected names in athletic performance and human optimization: <em>Ben Greenfield</em>, <em>Dr. Andy Galpin</em>, <em>Mark Bell</em>, <em>Dr. Peter Attia</em>, <em>Dr. Andrew Huberman</em>, <em>Ben Patrick</em>, <em>Dr. Kelly Starrett</em> and <em>Pavel Tsatsouline</em>. Their different visions have shaped my training programs, progressively orienting me toward weightlifting, gymnastics and running, participating in Hyrox and CrossFit events. I try to fully develop myself as a hybrid athlete across strength, endurance and explosiveness. All personal records and competition results are tracked, serving as benchmarks to evaluate progress. Regular assessments help fine-tune my approach. What follows is an overview of my benchmark, fitness competition results and training components. Each one of these components plays a specific role in improving strength, power or endurance, supporting a long-term vision of peak athletic performance.</p>
+      <p class="intro-para">In developing my training philosophy, I was influenced by some of the most respected names in athletic performance and human optimization: <em>Ben Greenfield</em>, <em>Dr. Andy Galpin</em>, <em>Mark Bell</em>, <em>Dr. Peter Attia</em>, <em>Dr. Andrew Huberman</em>, <em>Ben Patrick</em>, <em>Dr. Kelly Starrett</em>, <em>Pavel Tsatsouline</em> and <em>Charles Poliquin</em>. Their different visions have shaped my training programs, progressively orienting me toward weightlifting, gymnastics and running, participating in Hyrox and CrossFit events. I try to fully develop myself as a hybrid athlete across strength, endurance and explosiveness. All personal records and competition results are tracked, serving as benchmarks to evaluate progress. Regular assessments help fine-tune my approach. What follows is an overview of my benchmark, fitness competition results and training components. Each one of these components plays a specific role in improving strength, power or endurance, supporting a long-term vision of peak athletic performance.</p>
     </section>
 
 
@@ -386,9 +389,17 @@ const trainingTools = [
                   )}
                 </div>
               </div>
+              {"tabs" in g && (
+                <div class="comp-tabs" role="tablist" aria-label={`${g.group} category`}>
+                  {g.tabs?.map((t, k) => (
+                    <button type="button" class="comp-tab" role="tab" aria-selected={k === 0 ? "true" : "false"} data-category={t}>{t}</button>
+                  ))}
+                </div>
+              )}
               <div class="results-list">
+                {"tabs" in g && <p class="comp-empty" hidden>No race in this category yet.</p>}
                 {g.races.map((c) => (
-                  <a href={c.href} target="_blank" rel="noopener" class="result-item">
+                  <a href={c.href} target="_blank" rel="noopener" class="result-item" data-category={"category" in c ? c.category : undefined} hidden={"tabs" in g && "category" in c && c.category !== g.tabs?.[0]}>
                     <div class="result-left">
                       {c.flag ? (
                         <>
@@ -482,28 +493,32 @@ const trainingTools = [
                     <text class="pchart-lbl-y pchart-lbl-y--opt"  x="60" y="68"  text-anchor="end">1:10</text>
                     <text class="pchart-tag pchart-tag--avg"       x="675" y="136">1:20</text>
                     <text class="pchart-tag pchart-tag--opt"       x="675" y="68">1:10</text>
-                    <path class="pchart-area" d="M65,184 L216,97 L368,83 L519,76 L670,50 L670,200 L65,200 Z"/>
-                    <path class="pchart-line" d="M65,184 L216,97 L368,83 L519,76 L670,50" pathLength="1"/>
-                    <text class="pchart-val-lbl"        x="65"  y="172" text-anchor="middle">01:27:37</text>
-                    <text class="pchart-val-lbl"        x="216" y="85"  text-anchor="middle">01:14:49</text>
-                    <text class="pchart-val-lbl"        x="368" y="71"  text-anchor="middle">01:12:45</text>
-                    <text class="pchart-val-lbl"        x="519" y="96"  text-anchor="middle">01:11:47</text>
-                    <text class="pchart-val-lbl pchart-val-lbl--pr" x="670" y="38" text-anchor="middle">01:07:55</text>
-                    <circle class="pchart-hit" cx="65"  cy="184" r="20" data-race="Race 1" data-label="Marseille" data-val="01:27:37"/>
-                    <circle class="pchart-hit" cx="216" cy="97"  r="20" data-race="Race 2" data-label="Sharjah"   data-val="01:14:49"/>
-                    <circle class="pchart-hit" cx="368" cy="83"  r="20" data-race="Race 3" data-label="Paris"     data-val="01:12:45"/>
-                    <circle class="pchart-hit" cx="519" cy="76"  r="20" data-race="Race 4" data-label="Bordeaux"  data-val="01:11:47"/>
-                    <circle class="pchart-hit" cx="670" cy="50"  r="20" data-race="Race 5" data-label="Toulouse"  data-val="01:07:55"/>
-                    <circle class="pchart-dot" id="hdot0" cx="65"  cy="184" r="5"/>
-                    <circle class="pchart-dot" id="hdot1" cx="216" cy="97"  r="5"/>
-                    <circle class="pchart-dot" id="hdot2" cx="368" cy="83"  r="5"/>
-                    <circle class="pchart-dot" id="hdot3" cx="519" cy="76"  r="5"/>
-                    <circle class="pchart-dot pchart-dot--latest" id="hdot4" cx="670" cy="50" r="5"/>
-                    <text class="pchart-lbl-x" x="65"  y="225" text-anchor="middle">Race 1</text>
-                    <text class="pchart-lbl-x" x="216" y="225" text-anchor="middle">Race 2</text>
-                    <text class="pchart-lbl-x" x="368" y="225" text-anchor="middle">Race 3</text>
-                    <text class="pchart-lbl-x" x="519" y="225" text-anchor="middle">Race 4</text>
-                    <text class="pchart-lbl-x" x="670" y="225" text-anchor="middle">Race 5</text>
+                    <path class="pchart-area" d="M65,184 L186,97 L307,83 L428,76 L549,50 L670,68 L670,200 L65,200 Z"/>
+                    <path class="pchart-line" d="M65,184 L186,97 L307,83 L428,76 L549,50 L670,68" pathLength="1"/>
+                    <text class="pchart-val-lbl" x="65" y="172" text-anchor="middle">01:27:37</text>
+                    <text class="pchart-val-lbl" x="186" y="85" text-anchor="middle">01:14:49</text>
+                    <text class="pchart-val-lbl" x="307" y="71" text-anchor="middle">01:12:45</text>
+                    <text class="pchart-val-lbl" x="428" y="96" text-anchor="middle">01:11:47</text>
+                    <text class="pchart-val-lbl pchart-val-lbl--pr" x="549" y="38" text-anchor="middle">01:07:55</text>
+                    <text class="pchart-val-lbl" x="670" y="88" text-anchor="middle">01:10:36</text>
+                    <circle class="pchart-hit" cx="65" cy="184" r="20" data-race="Race 1" data-label="Marseille" data-val="01:27:37"/>
+                    <circle class="pchart-hit" cx="186" cy="97" r="20" data-race="Race 2" data-label="Sharjah" data-val="01:14:49"/>
+                    <circle class="pchart-hit" cx="307" cy="83" r="20" data-race="Race 3" data-label="Paris" data-val="01:12:45"/>
+                    <circle class="pchart-hit" cx="428" cy="76" r="20" data-race="Race 4" data-label="Bordeaux" data-val="01:11:47"/>
+                    <circle class="pchart-hit" cx="549" cy="50" r="20" data-race="Race 5" data-label="Toulouse" data-val="01:07:55"/>
+                    <circle class="pchart-hit" cx="670" cy="68" r="20" data-race="Race 6" data-label="Bordeaux" data-val="01:10:36"/>
+                    <circle class="pchart-dot" id="hdot0" cx="65" cy="184" r="5"/>
+                    <circle class="pchart-dot" id="hdot1" cx="186" cy="97" r="5"/>
+                    <circle class="pchart-dot" id="hdot2" cx="307" cy="83" r="5"/>
+                    <circle class="pchart-dot" id="hdot3" cx="428" cy="76" r="5"/>
+                    <circle class="pchart-dot" id="hdot4" cx="549" cy="50" r="5"/>
+                    <circle class="pchart-dot pchart-dot--latest" id="hdot5" cx="670" cy="68" r="5"/>
+                    <text class="pchart-lbl-x" x="65" y="225" text-anchor="middle">Race 1</text>
+                    <text class="pchart-lbl-x" x="186" y="225" text-anchor="middle">Race 2</text>
+                    <text class="pchart-lbl-x" x="307" y="225" text-anchor="middle">Race 3</text>
+                    <text class="pchart-lbl-x" x="428" y="225" text-anchor="middle">Race 4</text>
+                    <text class="pchart-lbl-x" x="549" y="225" text-anchor="middle">Race 5</text>
+                    <text class="pchart-lbl-x" x="670" y="225" text-anchor="middle">Race 6</text>
                   </svg>
                   <div class="pchart-tooltip" id="hyroxTooltip">
                     <span class="pchart-tip-date"></span>
@@ -725,6 +740,27 @@ const trainingTools = [
       h.addEventListener('mouseleave', () => hyroxTooltip.classList.remove('visible'));
     });
   }
+
+  // Category tabs: filter a group's results (and hide the Open Solo chart on other tabs)
+  document.querySelectorAll<HTMLElement>('.comp-tabs').forEach(tabs => {
+    const group = tabs.closest('.comp-group')!;
+    const items = group.querySelectorAll<HTMLElement>('.result-item');
+    const empty = group.querySelector<HTMLElement>('.comp-empty');
+    const tabBtns = tabs.querySelectorAll<HTMLButtonElement>('.comp-tab');
+    tabBtns.forEach((btn, k) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        let shown = 0;
+        items.forEach(it => {
+          const match = it.dataset.category === btn.dataset.category;
+          it.hidden = !match;
+          if (match) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+        if (hyroxWrap) hyroxWrap.hidden = k !== 0;
+      });
+    });
+  });
 
   // ── Competition albums ─────────────────────────────────────────
   function initAlbum(album: HTMLElement): () => void {
@@ -1128,6 +1164,64 @@ const trainingTools = [
 
   .comp-group-link:hover .comp-link-arrow {
     transform: translateX(3px);
+  }
+
+  /* Category tabs (Hyrox) */
+  .comp-tabs {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1rem 1.5rem 0;
+  }
+  .comp-tab {
+    position: relative;
+    background: none;
+    border: none;
+    padding: 0.2rem 0 0.45rem;
+    font-family: inherit;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text-muted) 65%, transparent);
+    cursor: pointer;
+    transition: color var(--transition);
+  }
+  /* Underline grows from the left, like the main nav links */
+  .comp-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-slow);
+  }
+  /* Opt out of the global button lift + shadow: a tab is text, not a raised button */
+  .comp-tab:hover,
+  .comp-tab:active {
+    transform: none !important;
+    box-shadow: none !important;
+    opacity: 1;
+  }
+  .comp-tab:hover { color: var(--text); }
+  .comp-tab:hover::after { transform: scaleX(1); }
+  .comp-tab[aria-selected="true"] { color: var(--accent); }
+  .comp-tab[aria-selected="true"]::after {
+    height: 2px;
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .comp-tab::after { transition: none; }
+  }
+  .result-item[hidden],
+  .pace-chart-wrap[hidden] { display: none; }
+  .comp-empty {
+    padding: 1.25rem 0 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
   }
 
   /* Results area below banner */

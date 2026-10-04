@@ -1,4 +1,44 @@
 ---
+import { nodes, edges } from '../data/researchGraph';
+
+// Layout: centre, a ring of primaries, and secondaries alternating between two outer rings.
+const W = 1290, H = 1030, CX = W / 2, CY = H / 2;
+const RADIUS = { center: 70, primary: 50, secondary: 42 };
+const LINE_HEIGHT = { center: 18, primary: 15, secondary: 13.5 };
+const CENTER_SHIFT = -8; // lifts the centre title to leave room for its subtitle
+
+const onEllipse = (deg: number, rx: number, ry: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: Math.round(CX + rx * Math.cos(a)), y: Math.round(CY + ry * Math.sin(a)) };
+};
+
+const primaries = nodes.filter((n) => n.kind === 'primary');
+const secondaries = nodes.filter((n) => n.kind === 'secondary');
+const pos = new Map<string, { x: number; y: number }>([['phd', { x: CX, y: CY }]]);
+primaries.forEach((n, i) => pos.set(n.id, onEllipse((i * 360) / primaries.length, 300, 225)));
+secondaries.forEach((n, i) => {
+  // +12° keeps each run of secondaries centred on its primary
+  const deg = ((i - 0.5) * 360) / secondaries.length + 12;
+  pos.set(n.id, i % 2 === 0 ? onEllipse(deg, 505, 372) : onEllipse(deg, 590, 452));
+});
+
+const kindOf = new Map(nodes.map((n) => [n.id, n.kind]));
+const drawnEdges = edges.map(([a, b]) => {
+  const pa = pos.get(a), pb = pos.get(b);
+  if (!pa || !pb) throw new Error(`researchGraph: edge ${a}–${b} references an unknown node`);
+  const kinds = [kindOf.get(a), kindOf.get(b)];
+  const cls = kinds.includes('center') ? 'p' : kinds.every((k) => k === 'primary') ? 'c' : 's';
+  return { a, b, cls, x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y };
+});
+
+const drawnNodes = nodes.map((n) => {
+  const { x, y } = pos.get(n.id)!;
+  const lh = LINE_HEIGHT[n.kind];
+  const top = n.kind === 'center' ? y + CENTER_SHIFT : y;
+  const lines = n.lines.map((text, k) => ({ text, y: top + (k - (n.lines.length - 1) / 2) * lh }));
+  return { ...n, x, y, r: RADIUS[n.kind], lines };
+});
+const center = drawnNodes.find((n) => n.kind === 'center')!;
 ---
 
 <section class="sin-section" id="science-interest-network" aria-labelledby="sin-heading">
@@ -9,14 +49,15 @@
       <p class="sin-subtitle">A living map of the research domains, ideas, and systems currently shaping my scientific trajectory.</p>
     </div>
 
+    <p class="sin-touch-hint">Swipe sideways to explore the graph. Tap a node for details.</p>
     <div class="sin-scroll-wrap">
       <svg
         class="sin-svg"
         id="sin-svg"
-        viewBox="0 0 1000 640"
+        viewBox={`0 0 ${W} ${H}`}
         xmlns="http://www.w3.org/2000/svg"
-        focusable="false"
-        aria-hidden="true"
+        role="group"
+        aria-labelledby="sin-heading"
       >
         <defs>
           <filter id="sin-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -29,220 +70,64 @@
         </defs>
 
         <!-- Pulse ring -->
-        <circle class="sin-pulse" cx="500" cy="320" r="62"/>
+        <circle class="sin-pulse" cx={center.x} cy={center.y} r={center.r}/>
 
-        <!-- ── EDGES: center → primary ── -->
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="csb"   x1="500" y1="320" x2="500" y2="152"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="ml"    x1="500" y1="320" x2="599" y2="184"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="trans" x1="500" y1="320" x2="660" y2="268"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="bio"   x1="500" y1="320" x2="660" y2="372"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="math"  x1="500" y1="320" x2="599" y2="456"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="graph" x1="500" y1="320" x2="500" y2="488"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="dt"    x1="500" y1="320" x2="401" y2="456"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="comp"  x1="500" y1="320" x2="340" y2="372"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="multi" x1="500" y1="320" x2="340" y2="268"/>
-        <line class="sin-edge sin-edge--p" data-a="phd" data-b="grn"   x1="500" y1="320" x2="401" y2="184"/>
+        <!-- Edges: p = centre → primary, c = primary ↔ primary, s = secondary -->
+        {drawnEdges.map((e) => (
+          <line class={`sin-edge sin-edge--${e.cls}`} data-a={e.a} data-b={e.b} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}/>
+        ))}
 
-        <!-- ── EDGES: cross-primary ── -->
-        <line class="sin-edge sin-edge--c" data-a="csb"   data-b="trans" x1="500" y1="152" x2="660" y2="268"/>
-        <line class="sin-edge sin-edge--c" data-a="csb"   data-b="ml"    x1="500" y1="152" x2="599" y2="184"/>
-        <line class="sin-edge sin-edge--c" data-a="trans" data-b="bio"   x1="660" y1="268" x2="660" y2="372"/>
-        <line class="sin-edge sin-edge--c" data-a="grn"   data-b="multi" x1="401" y1="184" x2="340" y2="268"/>
-        <line class="sin-edge sin-edge--c" data-a="grn"   data-b="graph" x1="401" y1="184" x2="500" y2="488"/>
-        <line class="sin-edge sin-edge--c" data-a="dt"    data-b="ml"    x1="401" y1="456" x2="599" y2="184"/>
-        <line class="sin-edge sin-edge--c" data-a="math"  data-b="graph" x1="599" y1="456" x2="500" y2="488"/>
-        <line class="sin-edge sin-edge--c" data-a="multi" data-b="comp"  x1="340" y1="268" x2="340" y2="372"/>
-
-        <!-- ── EDGES: secondary ── -->
-        <line class="sin-edge sin-edge--s" data-a="csb"   data-b="cll"      x1="500" y1="152" x2="500" y2="66"/>
-        <line class="sin-edge sin-edge--s" data-a="trans" data-b="rna"      x1="660" y1="268" x2="748" y2="240"/>
-        <line class="sin-edge sin-edge--s" data-a="trans" data-b="deseq"    x1="660" y1="268" x2="752" y2="358"/>
-        <line class="sin-edge sin-edge--s" data-a="bio"   data-b="scrna"    x1="660" y1="372" x2="736" y2="438"/>
-        <line class="sin-edge sin-edge--s" data-a="grn"   data-b="netinf"   x1="401" y1="184" x2="310" y2="134"/>
-        <line class="sin-edge sin-edge--s" data-a="multi" data-b="mofa"     x1="340" y1="268" x2="250" y2="248"/>
-        <line class="sin-edge sin-edge--s" data-a="ml"    data-b="vae"      x1="599" y1="184" x2="646" y2="119"/>
-        <line class="sin-edge sin-edge--s" data-a="math"  data-b="odes"     x1="599" y1="456" x2="646" y2="521"/>
-        <line class="sin-edge sin-edge--s" data-a="graph" data-b="tda"      x1="500" y1="488" x2="500" y2="563"/>
-        <line class="sin-edge sin-edge--s" data-a="comp"  data-b="tme"      x1="340" y1="372" x2="273" y2="394"/>
-        <line class="sin-edge sin-edge--s" data-a="dt"    data-b="insilico" x1="401" y1="456" x2="354" y2="521"/>
-        <!-- ── EDGES: secondary cross-connections ── -->
-        <line class="sin-edge sin-edge--s" data-a="scrna"   data-b="trans"  x1="736" y1="438" x2="660" y2="268"/>
-        <line class="sin-edge sin-edge--s" data-a="rna"     data-b="bio"    x1="748" y1="240" x2="660" y2="372"/>
-        <line class="sin-edge sin-edge--s" data-a="netinf"  data-b="ml"     x1="310" y1="134" x2="599" y2="184"/>
-        <line class="sin-edge sin-edge--s" data-a="tda"     data-b="math"   x1="500" y1="563" x2="599" y2="456"/>
-        <line class="sin-edge sin-edge--s" data-a="mofa"    data-b="comp"   x1="250" y1="248" x2="340" y2="372"/>
-        <line class="sin-edge sin-edge--s" data-a="tme"     data-b="multi"  x1="273" y1="394" x2="340" y2="268"/>
-        <line class="sin-edge sin-edge--s" data-a="insilico" data-b="comp"  x1="354" y1="521" x2="340" y2="372"/>
-        <line class="sin-edge sin-edge--s" data-a="cll"     data-b="grn"    x1="500" y1="66"  x2="401" y2="184"/>
-        <line class="sin-edge sin-edge--s" data-a="odes"    data-b="dt"     x1="646" y1="521" x2="401" y2="456"/>
-        <line class="sin-edge sin-edge--s" data-a="vae"     data-b="csb"    x1="646" y1="119" x2="500" y2="152"/>
-
-        <!-- ── NODES ── -->
-
-        <!-- CENTER -->
-        <g class="sin-node sin-node--center" data-id="phd" tabindex="0" role="button" aria-pressed="false" aria-label="PhD — click for details">
-          <circle class="sin-focus-ring" cx="500" cy="320" r="70"/>
-          <circle class="sin-nc" cx="500" cy="320" r="62"/>
-          <text class="sin-nt sin-nt--center" x="500" y="316" text-anchor="middle" dominant-baseline="middle">PhD</text>
-          <text class="sin-ns" x="500" y="334" text-anchor="middle" dominant-baseline="middle">Research</text>
-        </g>
-
-        <!-- PRIMARY -->
-        <g class="sin-node sin-node--p" data-id="csb" tabindex="0" role="button" aria-pressed="false" aria-label="Cancer Systems Biology — click for details">
-          <circle class="sin-focus-ring" cx="500" cy="152" r="48"/>
-          <circle class="sin-nc" cx="500" cy="152" r="40"/>
-          <text class="sin-nt" x="500" y="144" text-anchor="middle" dominant-baseline="middle">Cancer</text>
-          <text class="sin-nt" x="500" y="160" text-anchor="middle" dominant-baseline="middle">Sys. Bio.</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="ml" tabindex="0" role="button" aria-pressed="false" aria-label="Machine Learning — click for details">
-          <circle class="sin-focus-ring" cx="599" cy="184" r="48"/>
-          <circle class="sin-nc" cx="599" cy="184" r="40"/>
-          <text class="sin-nt" x="599" y="176" text-anchor="middle" dominant-baseline="middle">Machine</text>
-          <text class="sin-nt" x="599" y="192" text-anchor="middle" dominant-baseline="middle">Learning</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="trans" tabindex="0" role="button" aria-pressed="false" aria-label="Transcriptomics — click for details">
-          <circle class="sin-focus-ring" cx="660" cy="268" r="48"/>
-          <circle class="sin-nc" cx="660" cy="268" r="40"/>
-          <text class="sin-nt" x="660" y="260" text-anchor="middle" dominant-baseline="middle">Trans-</text>
-          <text class="sin-nt" x="660" y="276" text-anchor="middle" dominant-baseline="middle">criptomics</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="bio" tabindex="0" role="button" aria-pressed="false" aria-label="Bioinformatics — click for details">
-          <circle class="sin-focus-ring" cx="660" cy="372" r="48"/>
-          <circle class="sin-nc" cx="660" cy="372" r="40"/>
-          <text class="sin-nt" x="660" y="364" text-anchor="middle" dominant-baseline="middle">Bio-</text>
-          <text class="sin-nt" x="660" y="380" text-anchor="middle" dominant-baseline="middle">informatics</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="math" tabindex="0" role="button" aria-pressed="false" aria-label="Mathematical Modeling — click for details">
-          <circle class="sin-focus-ring" cx="599" cy="456" r="48"/>
-          <circle class="sin-nc" cx="599" cy="456" r="40"/>
-          <text class="sin-nt" x="599" y="448" text-anchor="middle" dominant-baseline="middle">Math.</text>
-          <text class="sin-nt" x="599" y="464" text-anchor="middle" dominant-baseline="middle">Modeling</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="graph" tabindex="0" role="button" aria-pressed="false" aria-label="Graph Theory — click for details">
-          <circle class="sin-focus-ring" cx="500" cy="488" r="48"/>
-          <circle class="sin-nc" cx="500" cy="488" r="40"/>
-          <text class="sin-nt" x="500" y="480" text-anchor="middle" dominant-baseline="middle">Graph</text>
-          <text class="sin-nt" x="500" y="496" text-anchor="middle" dominant-baseline="middle">Theory</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="dt" tabindex="0" role="button" aria-pressed="false" aria-label="Digital Twins — click for details">
-          <circle class="sin-focus-ring" cx="401" cy="456" r="48"/>
-          <circle class="sin-nc" cx="401" cy="456" r="40"/>
-          <text class="sin-nt" x="401" y="448" text-anchor="middle" dominant-baseline="middle">Digital</text>
-          <text class="sin-nt" x="401" y="464" text-anchor="middle" dominant-baseline="middle">Twins</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="comp" tabindex="0" role="button" aria-pressed="false" aria-label="Computational Biology — click for details">
-          <circle class="sin-focus-ring" cx="340" cy="372" r="48"/>
-          <circle class="sin-nc" cx="340" cy="372" r="40"/>
-          <text class="sin-nt" x="340" y="364" text-anchor="middle" dominant-baseline="middle">Comp.</text>
-          <text class="sin-nt" x="340" y="380" text-anchor="middle" dominant-baseline="middle">Biology</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="multi" tabindex="0" role="button" aria-pressed="false" aria-label="Multi-omics — click for details">
-          <circle class="sin-focus-ring" cx="340" cy="268" r="48"/>
-          <circle class="sin-nc" cx="340" cy="268" r="40"/>
-          <text class="sin-nt" x="340" y="260" text-anchor="middle" dominant-baseline="middle">Multi-</text>
-          <text class="sin-nt" x="340" y="276" text-anchor="middle" dominant-baseline="middle">omics</text>
-        </g>
-
-        <g class="sin-node sin-node--p" data-id="grn" tabindex="0" role="button" aria-pressed="false" aria-label="Gene Regulatory Networks — click for details">
-          <circle class="sin-focus-ring" cx="401" cy="184" r="48"/>
-          <circle class="sin-nc" cx="401" cy="184" r="40"/>
-          <text class="sin-nt" x="401" y="176" text-anchor="middle" dominant-baseline="middle">Gene Reg.</text>
-          <text class="sin-nt" x="401" y="192" text-anchor="middle" dominant-baseline="middle">Networks</text>
-        </g>
-
-        <!-- SECONDARY -->
-        <g class="sin-node sin-node--s" data-id="cll" tabindex="0" role="button" aria-pressed="false" aria-label="CLL — click for details">
-          <circle class="sin-focus-ring" cx="500" cy="66" r="36"/>
-          <circle class="sin-nc" cx="500" cy="66" r="28"/>
-          <text class="sin-nt sin-nt--s" x="500" y="66" text-anchor="middle" dominant-baseline="middle">CLL</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="rna" tabindex="0" role="button" aria-pressed="false" aria-label="RNA-seq — click for details">
-          <circle class="sin-focus-ring" cx="748" cy="240" r="36"/>
-          <circle class="sin-nc" cx="748" cy="240" r="28"/>
-          <text class="sin-nt sin-nt--s" x="748" y="240" text-anchor="middle" dominant-baseline="middle">RNA-seq</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="deseq" tabindex="0" role="button" aria-pressed="false" aria-label="DESeq2 — click for details">
-          <circle class="sin-focus-ring" cx="752" cy="358" r="36"/>
-          <circle class="sin-nc" cx="752" cy="358" r="28"/>
-          <text class="sin-nt sin-nt--s" x="752" y="358" text-anchor="middle" dominant-baseline="middle">DESeq2</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="scrna" tabindex="0" role="button" aria-pressed="false" aria-label="scRNA-seq — click for details">
-          <circle class="sin-focus-ring" cx="736" cy="438" r="36"/>
-          <circle class="sin-nc" cx="736" cy="438" r="28"/>
-          <text class="sin-nt sin-nt--s" x="736" y="438" text-anchor="middle" dominant-baseline="middle">scRNA-seq</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="netinf" tabindex="0" role="button" aria-pressed="false" aria-label="Network Inference — click for details">
-          <circle class="sin-focus-ring" cx="310" cy="134" r="36"/>
-          <circle class="sin-nc" cx="310" cy="134" r="28"/>
-          <text class="sin-nt sin-nt--s" x="310" y="127" text-anchor="middle" dominant-baseline="middle">Network</text>
-          <text class="sin-nt sin-nt--s" x="310" y="141" text-anchor="middle" dominant-baseline="middle">Inf.</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="mofa" tabindex="0" role="button" aria-pressed="false" aria-label="MOFA+ — click for details">
-          <circle class="sin-focus-ring" cx="250" cy="248" r="36"/>
-          <circle class="sin-nc" cx="250" cy="248" r="28"/>
-          <text class="sin-nt sin-nt--s" x="250" y="248" text-anchor="middle" dominant-baseline="middle">MOFA+</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="vae" tabindex="0" role="button" aria-pressed="false" aria-label="VAE — click for details">
-          <circle class="sin-focus-ring" cx="646" cy="119" r="36"/>
-          <circle class="sin-nc" cx="646" cy="119" r="28"/>
-          <text class="sin-nt sin-nt--s" x="646" y="119" text-anchor="middle" dominant-baseline="middle">VAE</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="odes" tabindex="0" role="button" aria-pressed="false" aria-label="ODEs — click for details">
-          <circle class="sin-focus-ring" cx="646" cy="521" r="36"/>
-          <circle class="sin-nc" cx="646" cy="521" r="28"/>
-          <text class="sin-nt sin-nt--s" x="646" y="521" text-anchor="middle" dominant-baseline="middle">ODEs</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="tda" tabindex="0" role="button" aria-pressed="false" aria-label="TDA — click for details">
-          <circle class="sin-focus-ring" cx="500" cy="563" r="36"/>
-          <circle class="sin-nc" cx="500" cy="563" r="28"/>
-          <text class="sin-nt sin-nt--s" x="500" y="563" text-anchor="middle" dominant-baseline="middle">TDA</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="tme" tabindex="0" role="button" aria-pressed="false" aria-label="TME — click for details">
-          <circle class="sin-focus-ring" cx="273" cy="394" r="36"/>
-          <circle class="sin-nc" cx="273" cy="394" r="28"/>
-          <text class="sin-nt sin-nt--s" x="273" y="394" text-anchor="middle" dominant-baseline="middle">TME</text>
-        </g>
-
-        <g class="sin-node sin-node--s" data-id="insilico" tabindex="0" role="button" aria-pressed="false" aria-label="In Silico — click for details">
-          <circle class="sin-focus-ring" cx="354" cy="521" r="36"/>
-          <circle class="sin-nc" cx="354" cy="521" r="28"/>
-          <text class="sin-nt sin-nt--s" x="354" y="514" text-anchor="middle" dominant-baseline="middle">In</text>
-          <text class="sin-nt sin-nt--s" x="354" y="528" text-anchor="middle" dominant-baseline="middle">Silico</text>
-        </g>
-
+        <!-- Nodes -->
+        {drawnNodes.map((n) => (
+          <g
+            class={`sin-node sin-node--${n.kind === 'center' ? 'center' : n.kind === 'primary' ? 'p' : 's'}`}
+            data-id={n.id}
+            tabindex="0"
+            role="button"
+            aria-pressed="false"
+            aria-label={`${n.subtitle ? `${n.label}, ${n.subtitle}` : n.label} — click for details`}
+          >
+            <circle class="sin-focus-ring" cx={n.x} cy={n.y} r={n.r + 8}/>
+            <circle class="sin-nc" cx={n.x} cy={n.y} r={n.r}/>
+            {n.lines.map((l) => (
+              <text
+                class:list={['sin-nt', { 'sin-nt--center': n.kind === 'center', 'sin-nt--s': n.kind === 'secondary' }]}
+                x={n.x} y={l.y} text-anchor="middle" dominant-baseline="middle"
+              >{l.text}</text>
+            ))}
+            {n.subtitle && (
+              <text class="sin-ns" x={n.x} y={n.y + 34} text-anchor="middle" dominant-baseline="middle">{n.subtitle}</text>
+            )}
+          </g>
+        ))}
       </svg>
     </div>
 
     <!-- Detail panel (hidden until a node is selected) -->
     <div class="sin-panel" id="sin-panel" aria-live="polite" aria-atomic="true" hidden>
       <div class="sin-panel-detail">
+        <button type="button" class="sin-back" id="sin-back">&uarr; Back to graph</button>
         <div class="sin-panel-top">
           <span class="sin-panel-tag" id="sin-panel-tag"></span>
           <h3 class="sin-panel-title" id="sin-panel-title"></h3>
         </div>
         <p class="sin-panel-desc" id="sin-panel-desc"></p>
+        <div class="sin-panel-outline" id="sin-panel-outline" hidden>
+          <span class="sin-related-label" id="sin-outline-title"></span>
+          <ol class="sin-outline-list" id="sin-outline-list"></ol>
+        </div>
         <div class="sin-panel-related">
           <span class="sin-related-label">Connected to</span>
           <div class="sin-chips" id="sin-chips"></div>
         </div>
-        <a class="sin-panel-link" id="sin-panel-link" href="#" hidden>Explore →</a>
+        <div class="sin-panel-resource">
+          <span class="sin-related-label">Recommended reading</span>
+          <a class="sin-resource-card" id="sin-resource-card" href="#">
+            <span class="sin-resource-meta" id="sin-resource-meta"></span>
+            <span class="sin-resource-title" id="sin-resource-title"></span>
+            <span class="sin-resource-cta" id="sin-resource-cta"></span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -298,7 +183,8 @@
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.2;
-    transform-origin: 500px 320px;
+    transform-box: fill-box;
+    transform-origin: center;
     animation: sin-pulse 3s ease-out infinite;
     pointer-events: none;
     opacity: 0;
@@ -407,7 +293,7 @@
   .sin-nt {
     fill: var(--text);
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 400;
     pointer-events: none;
     user-select: none;
@@ -416,18 +302,18 @@
   .sin-nt--center {
     font-family: var(--font-serif);
     fill: #fff;
-    font-size: 20px;
+    font-size: 17px;
   }
 
   .sin-nt--s {
-    font-size: 10px;
+    font-size: 12px;
     fill: var(--text-muted);
   }
 
   .sin-ns {
     fill: rgba(255,255,255,0.65);
     font-family: var(--font-sans);
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 400;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -447,6 +333,37 @@
     .sin-node--p:not(.sin-node--active):hover .sin-nc { fill: var(--accent-light); }
     .sin-node--s:not(.sin-node--active):hover .sin-nc { stroke: var(--accent); }
   }
+
+  /* Shown only on narrow screens (see Responsive) */
+  .sin-touch-hint {
+    display: none;
+    margin-bottom: 0.75rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .sin-back {
+    display: none;
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0.4rem 0;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .sin-back:hover, .sin-back:active {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .sin-panel { scroll-margin-top: 130px; }
 
   /* ── Detail panel ── */
   .sin-panel {
@@ -530,23 +447,90 @@
     outline-offset: 1px;
   }
 
-  .sin-panel-link {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    font-size: 0.72rem;
+  .sin-panel-outline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .sin-panel-outline[hidden] { display: none; }
+
+  .sin-outline-list {
+    list-style: none;
+    counter-reset: sin-outline;
+    max-width: 680px;
+  }
+
+  :global(.sin-outline-list li) {
+    counter-increment: sin-outline;
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.45rem 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.sin-outline-list li:first-child) { border-top: 0; }
+
+  :global(.sin-outline-list li::before) {
+    content: counter(sin-outline, decimal-leading-zero);
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .sin-panel-resource {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .sin-resource-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 680px;
+    padding: 0.9rem 1.1rem 1rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    text-decoration: none;
+    transition: border-color 0.18s, background 0.18s;
+  }
+
+  .sin-resource-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .sin-resource-meta {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .sin-resource-title {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .sin-resource-cta {
+    margin-top: 0.2rem;
+    font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 0.38rem 0.9rem;
-    border-radius: 2px;
-    text-decoration: none;
-    transition: background 0.18s, color 0.18s;
   }
-
-  .sin-panel-link:hover { background: var(--accent); color: #fff; }
 
   /* ── Responsive ── */
   @media (max-width: 768px) {
@@ -554,11 +538,15 @@
     .sin-panel-detail { padding: 1.25rem 1.25rem; }
   }
 
-  @media (max-width: 600px) {
-    .sin-nt        { font-size: 13px; }
-    .sin-nt--s     { font-size: 11px; }
-    .sin-nt--center { font-size: 22px; }
-    .sin-ns        { font-size: 9px; }
+  /* On narrow screens the graph keeps a legible size and scrolls sideways */
+  @media (max-width: 860px) {
+    .sin-scroll-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sin-svg { min-width: 940px; }
+    .sin-scroll-wrap { margin-bottom: 0.75rem; }
+    .sin-touch-hint, .sin-back { display: block; }
   }
 
   /* ── Reduced motion ── */
@@ -569,151 +557,9 @@
 </style>
 
 <script>
-  const NODES: Record<string, {
-    label: string; tag: string; description: string;
-    related: string[]; link: string | null; linkLabel?: string;
-  }> = {
-    phd: {
-      label: "PhD in Computational Oncology",
-      tag: "Center",
-      description: "Thesis: Machine learning models of cancer dynamics based on transcriptomics data. CIFRE-funded research at the Cancer Research Center of Toulouse (CRCT), under Dr. Vera Pancaldi and Dr. Andrei Zinovyev.",
-      related: ["csb","ml","trans","bio","math","graph","dt","comp","multi","grn"],
-      link: "https://theses.fr/s385051", linkLabel: "View on theses.fr"
-    },
-    csb: {
-      label: "Cancer Systems Biology",
-      tag: "Primary Domain",
-      description: "Computational models of tumour dynamics and cellular interactions in the tumour microenvironment. Systems-level approach to decode cancer complexity, with a focus on Chronic Lymphocytic Leukaemia.",
-      related: ["phd","trans","ml","cll","vae"], link: null
-    },
-    ml: {
-      label: "Machine Learning",
-      tag: "Primary Domain",
-      description: "Supervised, unsupervised and deep learning approaches — regression, autoencoders, variational autoencoders — applied to transcriptomics and multi-omics data in cancer research.",
-      related: ["phd","csb","dt","vae","netinf"], link: null
-    },
-    trans: {
-      label: "Transcriptomics",
-      tag: "Primary Domain",
-      description: "Bulk RNA-seq and single-cell analysis to measure gene expression dynamics across cell types and conditions. Central to understanding the tumour microenvironment and GRN inference.",
-      related: ["phd","csb","bio","rna","deseq","scrna"], link: null
-    },
-    bio: {
-      label: "Bioinformatics",
-      tag: "Primary Domain",
-      description: "Pipelines and tools for genomic data processing, quality control, differential expression analysis, and functional enrichment across bulk and single-cell RNA-seq data.",
-      related: ["phd","trans","scrna","rna"], link: null
-    },
-    math: {
-      label: "Mathematical Modeling",
-      tag: "Primary Domain",
-      description: "Dynamical systems and mathematical frameworks to model gene regulation and tumour evolution. Bridges graph-theoretic and statistical approaches with mechanistic biology.",
-      related: ["phd","graph","odes","tda"], link: null
-    },
-    graph: {
-      label: "Graph Theory",
-      tag: "Primary Domain",
-      description: "Network topology, centrality analysis and multilayer graph frameworks applied to biological interaction networks. Includes topological data analysis of time series gene expression.",
-      related: ["phd","grn","math","tda"], link: null
-    },
-    dt: {
-      label: "Digital Twins",
-      tag: "Primary Domain",
-      description: "Building in-silico patient cohorts for virtual clinical trials and drug screening — a personalized, predictive approach to oncology. Reviewed in Frontiers in Systems Biology (2026).",
-      related: ["phd","ml","insilico","odes"],
-      link: "https://www.frontiersin.org/journals/systems-biology/articles/10.3389/fsysb.2026.1776941/abstract",
-      linkLabel: "Read review"
-    },
-    comp: {
-      label: "Computational Biology",
-      tag: "Primary Domain",
-      description: "Integrating data-driven and mechanistic approaches to decode the biology of complex diseases, with emphasis on tumour microenvironment crosstalk and cellular phenotypes.",
-      related: ["phd","multi","tme","mofa","insilico"], link: null
-    },
-    multi: {
-      label: "Multi-omics",
-      tag: "Primary Domain",
-      description: "Integration of transcriptomics, proteomics and clinical data to better explain cancer mechanisms, with a focus on CLL. Uses MOFA+, MixOmics, and related computational frameworks.",
-      related: ["phd","grn","comp","mofa","tme"], link: null
-    },
-    grn: {
-      label: "Gene Regulatory Networks",
-      tag: "Primary Domain",
-      description: "Single-layer and multilayer network inference from time-course RNA-seq data to dynamical models of cellular interactions. Uses GENIE3 and ARACNE, published in npj Systems Biology.",
-      related: ["phd","graph","multi","netinf","cll"],
-      link: "https://www.nature.com/articles/s41540-025-00645-4", linkLabel: "Read paper"
-    },
-    cll: {
-      label: "CLL",
-      tag: "Disease Model",
-      description: "Chronic Lymphocytic Leukaemia — the cancer model central to this PhD research. Time-course transcriptomics and network inference applied to CLL cellular interaction models.",
-      related: ["csb","grn"],
-      link: "https://www.nature.com/articles/s41540-025-00645-4", linkLabel: "Read paper"
-    },
-    rna: {
-      label: "RNA-seq",
-      tag: "Method",
-      description: "Bulk RNA-seq analysis pipeline — FastQC, STAR, Salmon, DESeq2, edgeR — for quantification, quality control, and differential expression. Documented in a public tutorial.",
-      related: ["trans","deseq","bio"],
-      link: "/blog/bulk-rna-seq-analysis", linkLabel: "Read tutorial"
-    },
-    deseq: {
-      label: "DESeq2",
-      tag: "Tool",
-      description: "Statistical framework for differential expression analysis of RNA-seq count data. Uses a negative binomial model and shrinkage estimation of fold changes.",
-      related: ["trans","rna"],
-      link: "/blog/bulk-rna-seq-analysis", linkLabel: "Read tutorial"
-    },
-    scrna: {
-      label: "scRNA-seq",
-      tag: "Method",
-      description: "Single-cell RNA-seq preprocessing with Seurat and Scanpy — clustering, cell-type annotation, pseudotime trajectory analysis. Covered in two public tutorials.",
-      related: ["bio","trans"],
-      link: "/blog/preprocessing-scrna-seq-data-with-Seurat", linkLabel: "Read tutorial"
-    },
-    netinf: {
-      label: "Network Inference",
-      tag: "Method",
-      description: "Data-driven inference of gene regulatory networks using mutual information (ARACNE) and tree-based ensemble methods (GENIE3) on time-course RNA-seq data.",
-      related: ["grn","ml"], link: null
-    },
-    mofa: {
-      label: "MOFA+",
-      tag: "Tool",
-      description: "Multi-Omics Factor Analysis: a probabilistic framework for unsupervised integration of heterogeneous high-dimensional datasets across multiple omics layers.",
-      related: ["multi","comp"], link: null
-    },
-    vae: {
-      label: "Variational Autoencoders",
-      tag: "Method",
-      description: "Variational autoencoders for dimensionality reduction and latent representation of high-dimensional transcriptomics data. Applied to cancer gene expression profiles for generative modelling.",
-      related: ["ml","csb"], link: null
-    },
-    odes: {
-      label: "ODEs",
-      tag: "Framework",
-      description: "Ordinary differential equations as the mathematical backbone of mechanistic models for gene regulation and tumour dynamics. Enables simulation of cellular state transitions over time.",
-      related: ["math","dt"], link: null
-    },
-    tda: {
-      label: "Topological Data Analysis",
-      tag: "Method",
-      description: "Analysis of time-series gene expression using persistent homology and Mapper graphs. Uncovers shape-based, topology-driven features in high-dimensional omics data.",
-      related: ["graph","math"], link: null
-    },
-    tme: {
-      label: "Tumour Microenvironment",
-      tag: "Domain",
-      description: "The TME encompasses cancer cells, immune cells, stromal cells and cytokines. Modelling TME crosstalk is central to understanding tumour progression and drug response.",
-      related: ["comp","multi"], link: null
-    },
-    insilico: {
-      label: "In Silico Modelling",
-      tag: "Approach",
-      description: "Computational modelling of patient cohorts and virtual clinical trials to predict treatment outcomes before real-world validation — a core pillar of the digital twin approach.",
-      related: ["dt","comp"], link: null
-    }
-  };
+  import { nodes, relatedOf, resources, type Resource } from '../data/researchGraph';
+
+  const NODES = Object.fromEntries(nodes.map((n) => [n.id, { ...n, related: relatedOf(n.id) }]));
 
   let activeId: string | null = null;
 
@@ -769,7 +615,6 @@
     const titleEl = document.getElementById('sin-panel-title');
     const descEl  = document.getElementById('sin-panel-desc');
     const chipsEl = document.getElementById('sin-chips');
-    const linkEl  = document.getElementById('sin-panel-link') as HTMLAnchorElement | null;
 
     if (tagEl)   tagEl.textContent   = node.tag;
     if (titleEl) titleEl.textContent = node.label;
@@ -789,24 +634,59 @@
       });
     }
 
-    if (linkEl) {
-      if (node.link) {
-        linkEl.href = node.link;
-        linkEl.textContent = (node.linkLabel ?? 'Explore') + ' →';
-        linkEl.hidden = false;
-        if (node.link.startsWith('/')) { linkEl.removeAttribute('target'); linkEl.removeAttribute('rel'); }
-        else { linkEl.setAttribute('target','_blank'); linkEl.setAttribute('rel','noopener'); }
-      } else { linkEl.hidden = true; }
+    const outlineEl = document.getElementById('sin-panel-outline');
+    const outlineTitleEl = document.getElementById('sin-outline-title');
+    const outlineListEl  = document.getElementById('sin-outline-list');
+    if (outlineEl && outlineTitleEl && outlineListEl) {
+      outlineListEl.innerHTML = '';
+      outlineEl.hidden = !node.outline;
+      if (node.outline) {
+        outlineTitleEl.textContent = node.outline.title;
+        node.outline.items.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          outlineListEl.appendChild(li);
+        });
+      }
+    }
+
+    const res: Resource = resources[node.resource];
+    const cardEl = document.getElementById('sin-resource-card') as HTMLAnchorElement | null;
+    const metaEl = document.getElementById('sin-resource-meta');
+    const resTitleEl = document.getElementById('sin-resource-title');
+    const ctaEl = document.getElementById('sin-resource-cta');
+    if (metaEl) metaEl.textContent = res.year ? `${res.type} · ${res.year}` : res.type;
+    if (resTitleEl) resTitleEl.textContent = res.title;
+    if (ctaEl) ctaEl.textContent = res.cta + ' →';
+    if (cardEl) {
+      cardEl.href = res.href;
+      if (res.href.startsWith('/')) { cardEl.removeAttribute('target'); cardEl.removeAttribute('rel'); }
+      else { cardEl.setAttribute('target','_blank'); cardEl.setAttribute('rel','noopener'); }
     }
   }
 
+  // Narrow screens: the panel sits below the graph, so bring it into view after a tap
+  const narrow = window.matchMedia('(max-width: 860px)');
+  const smooth = (): ScrollBehavior => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  function revealPanel() {
+    if (!narrow.matches || !activeId) return;
+    document.getElementById('sin-panel')?.scrollIntoView({ behavior: smooth(), block: 'start' });
+  }
+  document.getElementById('sin-back')?.addEventListener('click', () => {
+    document.getElementById('science-interest-network')?.scrollIntoView({ behavior: smooth(), block: 'start' });
+  });
+
   document.querySelectorAll<Element>('.sin-node').forEach(el => {
-    el.addEventListener('click', () => activateNode((el as HTMLElement).dataset.id!));
+    el.addEventListener('click', () => { activateNode((el as HTMLElement).dataset.id!); revealPanel(); });
     el.addEventListener('keydown', (e: Event) => {
       const ke = e as KeyboardEvent;
       if (ke.key === 'Enter' || ke.key === ' ') { ke.preventDefault(); activateNode((el as HTMLElement).dataset.id!); }
     });
   });
+
+  // Narrow screens: start with the centre of the graph in view
+  const scrollWrap = document.querySelector<HTMLElement>('.sin-scroll-wrap');
+  if (scrollWrap) scrollWrap.scrollLeft = (scrollWrap.scrollWidth - scrollWrap.clientWidth) / 2;
 
   document.getElementById('sin-svg')?.addEventListener('click', e => {
     if (!(e.target as Element).closest('.sin-node')) { resetAll(); activeId = null; hidePanel(); }

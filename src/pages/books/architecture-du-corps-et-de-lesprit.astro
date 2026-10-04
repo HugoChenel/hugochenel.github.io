@@ -1,5 +1,5 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from '../../layouts/Layout.astro';
 
 interface VideoItem {
   id: string;
@@ -320,9 +320,10 @@ const first = destinations[0];
   <!-- Hero -->
   <div class="book-hero hero-bg hero-bg--book">
     <div class="container">
+      <a class="book-back" href="/books/">&Eacute;crits</a>
       <p class="book-eyebrow">Livre en cours</p>
       <h1 class="book-title">Architecture du corps<br class="title-br"/> et de l&rsquo;esprit</h1>
-      <p class="book-release">Parution pr&eacute;vue en 2028</p>
+      <p class="book-release">Parution pr&eacute;vue en 2027</p>
       <p class="book-lead">
         Un voyage-laboratoire &agrave; travers dix destinations, &agrave; la rencontre des pratiques et des traditions qui fa&ccedil;onnent le corps, transforment l&rsquo;esprit et repoussent les limites du potentiel humain.
       </p>
@@ -523,6 +524,20 @@ const first = destinations[0];
     padding: 5rem 0 4rem;
     border-bottom: 1px solid var(--border);
   }
+  .book-back {
+    display: inline-block;
+    font-size: 0.62rem;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    transition: color var(--transition);
+  }
+  .book-back::before {
+    content: '\2190';
+    margin-right: 0.6em;
+  }
+  .book-back:hover { color: var(--text); }
   .book-eyebrow {
     font-size: 0.68rem;
     font-weight: 600;

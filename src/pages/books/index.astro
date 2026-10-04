@@ -1,0 +1,188 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { books } from '../../data/books';
+---
+
+<Layout
+  title="Écrits — Hugo Chenel"
+  description="Deux essais en français de Hugo Chenel : Architecture du corps et de l'esprit, Romantisme brutal."
+>
+  <div class="ecrits container" lang="fr">
+    <header class="ecrits-head">
+      <h1 class="ecrits-title">&Eacute;crits</h1>
+      <p class="ecrits-lang">Ouvrages en fran&ccedil;ais</p>
+    </header>
+
+    <ul class="ecrits-shelf">
+      {books.map((b) => (
+        <li>
+          <a class="ecrit" href={`/books/${b.slug}/`}>
+            {b.cover ? (
+              <img
+                class="ecrit-cover"
+                src={b.cover}
+                alt={`Couverture de ${b.title}`}
+                width="600"
+                height="900"
+              />
+            ) : (
+              <div class:list={['ecrit-cover', 'ecrit-cover--placeholder', `ecrit-cover--${b.tone}`]} aria-hidden="true">
+                <span class="cover-author">Hugo Chenel</span>
+                <span class="cover-title">{b.title}</span>
+                <span class="cover-genre">{b.genre}</span>
+              </div>
+            )}
+            <h2 class="ecrit-title">{b.title}</h2>
+            <p class="ecrit-genre">{b.genre}</p>
+            <p class="ecrit-year">Parution {b.year}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Layout>
+
+<style>
+  .ecrits {
+    padding-top: 6rem;
+    padding-bottom: 8rem;
+  }
+
+  .ecrits-head {
+    text-align: center;
+    margin-bottom: 5.5rem;
+  }
+  .ecrits-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+  }
+
+  .ecrits-lang {
+    margin-top: 1.2rem;
+    font-size: 0.62rem;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.75;
+  }
+
+  .ecrits-shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+    gap: 4rem clamp(3rem, 10vw, 8rem);
+  }
+
+  .ecrit {
+    display: block;
+    text-align: center;
+  }
+
+  .ecrit-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-md);
+    transition: transform var(--transition), opacity var(--transition);
+  }
+
+  /* Typographic placeholder, shown until a cover image is set in src/data/books.ts */
+  .ecrit-cover--placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12% 10%;
+    text-align: left;
+  }
+  .ecrit-cover--light {
+    background: #ece9e1;
+    color: #141414;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .ecrit-cover--dark {
+    background: #121212;
+    color: #e6e3da;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .cover-author,
+  .cover-genre {
+    font-size: 0.56rem;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .cover-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+    letter-spacing: var(--tracking-heading);
+    line-height: 1.15;
+  }
+
+  .ecrit-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--transition);
+  }
+  .ecrit-genre {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: var(--text-muted);
+  }
+  .ecrit-year {
+    margin-top: 0.9rem;
+    font-size: 0.62rem;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.75;
+  }
+
+  .ecrit:focus-visible {
+    outline: 1px solid var(--text);
+    outline-offset: 10px;
+  }
+  .ecrit:focus-visible .ecrit-title {
+    text-decoration-color: currentColor;
+  }
+
+  @media (hover: hover) {
+    .ecrit:hover .ecrit-cover {
+      transform: translateY(-3px);
+      opacity: 0.94;
+    }
+    .ecrit:hover .ecrit-title {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ecrit-cover { transition: none; }
+    .ecrit:hover .ecrit-cover { transform: none; }
+  }
+
+  @media (max-width: 640px) {
+    .ecrits {
+      padding-top: 3.5rem;
+      padding-bottom: 5rem;
+    }
+    .ecrits-head { margin-bottom: 3.5rem; }
+    .ecrits-shelf {
+      grid-template-columns: minmax(0, 260px);
+      gap: 4.5rem;
+    }
+  }
+</style>

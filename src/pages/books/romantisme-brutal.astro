@@ -1,0 +1,126 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const parties = [
+  { num: "I",    titre: "Le Réel" },
+  { num: "II",   titre: "Le Vivant" },
+  { num: "III",  titre: "Les Passions" },
+  { num: "IV",   titre: "La Force" },
+  { num: "V",    titre: "L’Action" },
+  { num: "VI",   titre: "La Civilisation" },
+  { num: "VII",  titre: "L’Homme et la Femme" },
+  { num: "VIII", titre: "L’Amour" },
+  { num: "IX",   titre: "La Beauté" },
+  { num: "X",    titre: "L’Existence" },
+  { num: "XI",   titre: "La Mort" },
+  { num: "XII",  titre: "La Transmission" },
+  { num: "XIII", titre: "La Conscience" },
+  { num: "XIV",  titre: "La Vérité" },
+  { num: "XV",   titre: "L’Infini" },
+];
+---
+
+<Layout
+  title="Romantisme brutal — Hugo Chenel"
+  description="Romantisme brutal, collection d'aphorismes philosophiques en quinze parties, du réel à l'infini. Parution 2028."
+>
+  <article class="rb" lang="fr">
+    <header class="rb-head">
+      <h1 class="rb-title">Romantisme brutal</h1>
+      <p class="rb-genre">Collection d&rsquo;aphorismes philosophiques</p>
+      <p class="rb-meta">Parution 2028</p>
+    </header>
+
+    <section class="rb-plan" aria-label="Plan du livre">
+      <p class="rb-ouverture">Quinze parties. Du r&eacute;el &agrave; l&rsquo;infini.</p>
+      <ol class="rb-parties" role="list">
+        {parties.map((m) => (
+          <li>
+            <span class="rb-num">{m.num}.</span>
+            <span class="rb-partie">{m.titre}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <footer class="rb-end">
+      <p class="rb-genre">Romantisme brutal</p>
+      <p class="rb-meta">Collection d&rsquo;aphorismes philosophiques &mdash; Parution 2028</p>
+      <a class="rb-back" href="/books/">&Eacute;crits</a>
+    </footer>
+  </article>
+</Layout>
+
+<style>
+  .rb {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 9rem 2rem 8rem;
+    text-align: center;
+  }
+
+  .rb-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    font-weight: 400;
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+  }
+  .rb-genre,
+  .rb-ouverture {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .rb-head .rb-genre { margin-top: 1.4rem; }
+
+  .rb-meta,
+  .rb-back,
+  .rb-num {
+    font-size: 0.62rem;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .rb-meta { margin-top: 1.8rem; }
+
+  .rb-plan { padding: 6.5rem 0 7rem; }
+  .rb-ouverture { margin-bottom: 3rem; }
+
+  .rb-parties { list-style: none; }
+  .rb-parties li + li { margin-top: 2.5rem; }
+  .rb-num {
+    display: block;
+    margin-bottom: 0.7rem;
+  }
+  .rb-partie {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 3.8vw, 1.65rem);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+  }
+
+  .rb-back {
+    display: inline-block;
+    margin-top: 5rem;
+    transition: color var(--transition);
+  }
+  .rb-back::before {
+    content: '\2190';
+    margin-right: 0.6em;
+  }
+  .rb-back:hover { color: var(--text); }
+  .rb-back:focus-visible {
+    outline: 1px solid var(--text);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .rb { padding: 6rem 1.5rem 6rem; }
+    .rb-plan { padding: 5rem 0 5.5rem; }
+    .rb-ouverture { margin-bottom: 2.5rem; }
+  }
+</style>

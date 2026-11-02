@@ -10,7 +10,7 @@ It was 2014 when I floated for the first time. I still remember walking into the
 
 What I didn't expect was that a single hour in that pitch-black, silent tank would turn into a decade-long relationship with something far deeper than relaxation. I didn't just float that day, I discovered a tool for healing. This is my story but also a story about science and consciousness, told through the lens of saltwater, silence and a **60-year-old invention** that **started as a curious neuroscientist's experiment**.
 
-<img src="/assets/images/blog/Sensory-deprivation/FloatTank1.jpg" alt="Float tank" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
+<img loading="lazy" decoding="async" width="1071" height="1371" src="/assets/images/blog/Sensory-deprivation/FloatTank1.jpg" alt="Float tank" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
 
 ## The strange genius who started it all: John C. Lilly
 
@@ -31,7 +31,7 @@ No light. No sound. No smell. No taste. No touch. No movement. No gravity.
 
 What's left is... you. Pure consciousness.
 
-<img src="/assets/images/blog/Sensory-deprivation/FloatTank2.jpg" alt="Float tank interior" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
+<img loading="lazy" decoding="async" width="1500" height="2000" src="/assets/images/blog/Sensory-deprivation/FloatTank2.jpg" alt="Float tank interior" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
 
 ## Why I started floating, and why I (will) never stop(ped)
 

@@ -1,0 +1,128 @@
+---
+// Row of vertical video tiles. Clips play muted on a loop while on screen;
+// tapping a tile toggles its sound.
+interface Props {
+  videos: { src: string; poster?: string }[];
+  label: string;
+}
+const { videos, label } = Astro.props;
+---
+
+{videos.length > 0 && (
+  <div class="reel">
+    <div class="reel-track">
+      {videos.map((v, i) => (
+        <button type="button" class="reel-tile" aria-label={`${label} video ${i + 1}, toggle sound`} aria-pressed="false">
+          <video
+            src={v.src}
+            poster={v.poster}
+            class="reel-video"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          />
+          <span class="reel-sound" aria-hidden="true">
+            <svg class="reel-icon reel-icon--off" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <svg class="reel-icon reel-icon--on" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLButtonElement>('.reel-tile').forEach(tile => {
+    const video = tile.querySelector<HTMLVideoElement>('.reel-video')!;
+    let inView = false;
+
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView && !reduceMotion) video.play().catch(() => {});
+      else if (!inView) video.pause();
+    }, { threshold: 0.5 }).observe(tile);
+
+    tile.addEventListener('click', () => {
+      const unmute = video.muted;
+      // Only one clip has sound at a time.
+      if (unmute) {
+        document.querySelectorAll<HTMLButtonElement>('.reel-tile[aria-pressed="true"]').forEach(other => {
+          other.querySelector<HTMLVideoElement>('.reel-video')!.muted = true;
+          other.setAttribute('aria-pressed', 'false');
+        });
+      }
+      video.muted = !unmute;
+      tile.setAttribute('aria-pressed', String(unmute));
+      if (video.paused) video.play().catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .reel {
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  }
+
+  .reel-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * 0.75rem) / 3);
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .reel-track::-webkit-scrollbar { display: none; }
+
+  .reel-tile {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: calc(var(--radius) - 2px);
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+    scroll-snap-align: start;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.22), 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  .reel-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .reel-sound {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+  }
+
+  .reel-icon--on { display: none; }
+  .reel-tile[aria-pressed="true"] .reel-icon--on { display: block; }
+  .reel-tile[aria-pressed="true"] .reel-icon--off { display: none; }
+
+  .reel-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .reel-track { grid-auto-columns: 62%; }
+  }
+</style>

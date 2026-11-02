@@ -20,6 +20,11 @@ const navLinks = [
 ];
 
 const currentPath = Astro.url.pathname;
+
+// Privacy-friendly analytics (GoatCounter: no cookies, no personal data, no consent banner needed).
+// Set to your GoatCounter code, e.g. "hugochenel" for https://hugochenel.goatcounter.com.
+// Empty = analytics off. Only loaded in production builds, never on `npm run dev`.
+const GOATCOUNTER_CODE = "hugochenel";
 ---
 
 <!doctype html>
@@ -51,6 +56,14 @@ const currentPath = Astro.url.pathname;
         }
       })();
     </script>
+    {import.meta.env.PROD && GOATCOUNTER_CODE && (
+      <script
+        is:inline
+        async
+        data-goatcounter={`https://${GOATCOUNTER_CODE}.goatcounter.com/count`}
+        src="//gc.zgo.at/count.js"
+      ></script>
+    )}
   </head>
   <body>
     <header class="site-header">

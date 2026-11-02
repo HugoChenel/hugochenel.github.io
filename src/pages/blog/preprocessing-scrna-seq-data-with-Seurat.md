@@ -157,7 +157,7 @@ ggplot(nb_umi_by_barcode, aes(x = barcode_rank, y = nb_umi)) +
   theme_minimal()
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/1_knee_plot.png" alt="knee_plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="752" height="465" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/1_knee_plot.png" alt="knee_plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Typically, you might use a threshold (around 1000 UMIs) as a guide, but this will be refined based on additional QC metrics.
 
@@ -321,7 +321,7 @@ ggplot(df, aes(x = nFeature_RNA)) +
   )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/2_Hist.png" alt="Histo" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="877" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/2_Hist.png" alt="Histo" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - The median number of genes is highlighted with a dashed red line.
 - The x-axis is limited to the 99th percentile to improve visualization.
@@ -335,7 +335,7 @@ VlnPlot(sobj, features = "nFeature_RNA", alpha = 0.1) +
   geom_hline(yintercept = c(800, 6000))
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/3_Violin_feature.png" alt="Violin_feature" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="877" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/3_Violin_feature.png" alt="Violin_feature" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - Each point represents a single cell.
 - The violin shape represents the density of cells across gene count values.
@@ -380,7 +380,7 @@ p2 <- VlnPlot(
 p1 + p2
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/4_violin_UMI.png" alt="Violin_UMI" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="784" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/4_violin_UMI.png" alt="Violin_UMI" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - Dashed red lines indicate tentative thresholds for identifying low-quality cells (below 1,800 UMIs) and extremely highly sequenced cells (above 50,000 UMIs).
 - A log-transformation is applied to better visualize variations across a wide dynamic range.
@@ -394,7 +394,7 @@ p1 + p2
 FeatureScatter(sobj, feature1 = "nCount_RNA", feature2 = "nFeature_RNA", pt.size = 0.1)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/5_FeatureScatter.png" alt="FeatureScatter" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/5_FeatureScatter.png" alt="FeatureScatter" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 
 Your aim while looking at these graphs is to define the thresholds/cutoffs that you will apply to filter cells out. To do so, try to identify the cells that behave differently from the main population.
@@ -451,7 +451,7 @@ VlnPlot(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/6_violinQC.png" alt="violinQC" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="717" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/6_violinQC.png" alt="violinQC" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - Cells with fewer than 200 detected genes or fewer than 1,000 total UMIs are excluded.
 - No upper threshold for gene count or UMI count is applied at this stage.
@@ -506,7 +506,7 @@ The distribution of mitochondrial percentages across cells can be visualized as 
 VlnPlot(sobj_filtrd, features = "percent_mt")
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/7_violin_mito.png" alt="violin_mito" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/7_violin_mito.png" alt="violin_mito" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 A histogram provides an additional perspective on the distribution:
 
@@ -521,7 +521,7 @@ qplot(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/8_histo_mito.png" alt="histo_mito" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/8_histo_mito.png" alt="histo_mito" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - The majority of cells display low to moderate mitochondrial content.
 - A small fraction of cells shows elevated levels, which likely represents compromised or apoptotic cells.
@@ -545,7 +545,7 @@ sobj_filtrd <- subset(
 VlnPlot(sobj_filtrd, features = c("nFeature_RNA", "nCount_RNA"), ncol = 2)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/9_violinQC.png" alt="violinQC" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/9_violinQC.png" alt="violinQC" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - Cells with excessive mitochondrial RNA (>25%) are excluded.
 - Additional filters on gene and UMI counts are applied to further enrich for high-quality cells.
@@ -803,7 +803,7 @@ print(sobj_filtrd[["pca"]], dims = 1:5, nfeatures = 5)
 VizDimLoadings(sobj_filtrd, dims = 3, reduction = "pca")
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/10_loadings.png" alt="loadings" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="550" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/10_loadings.png" alt="loadings" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - `print()` shows the top positive and negative genes driving each PC.
 - `VizDimLoadings()` plots how much each gene contributes to the selected PC.
@@ -813,7 +813,7 @@ VizDimLoadings(sobj_filtrd, dims = 3, reduction = "pca")
 DimHeatmap(sobj_filtrd, dims = 1:5)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/11_heatmaps.png" alt="heatmaps" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="784" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/11_heatmaps.png" alt="heatmaps" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 - `DimHeatmap()` reveals expression patterns of top-contributing genes, helping detect structured heterogeneity.
 These options are particularly helpful for **associating PCs with biological signals**.
@@ -828,7 +828,7 @@ Using too few PCs risks merging distinct subpopulations; using too many may intr
 DimPlot(sobj_filtrd, reduction = "pca")
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/12_PCA.png" alt="PCA" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/12_PCA.png" alt="PCA" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 This scatterplot displays each cell in the PC1–PC2 space. Clustering tendencies or trajectories may be visually inferred even before formal clustering is applied.
 
@@ -838,7 +838,7 @@ An **elbow plot** visualizes the percentage of variance explained by each PC and
 # Generate an elbow plot to assess variance explained
 ElbowPlot(sobj_filtrd, ndims = 50)
 ```
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/13_elbow.png" alt="elbow" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/13_elbow.png" alt="elbow" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 In the elbow plot:
 - A sharp drop is observed up to PC 7–8, suggesting a strong contribution of these PCs.
@@ -911,7 +911,7 @@ Idents(sobj_filtrd) <- "RNA_snn_res.0.5"
 DimPlot(sobj_filtrd, reduction = "umap")
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/14_UMAP.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/14_UMAP.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 > Important: UMAP is a visualization tool, a representation. The distances between clusters should not be over-interpreted quantitatively.
 
@@ -927,7 +927,7 @@ sobj_filtrd <- RunUMAP(sobj_filtrd, dims = 1:nPC, n.neighbors = 15, min.dist = 0
 DimPlot(sobj_filtrd, reduction = "umap", label = TRUE, label.size = 6)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/15_UMAP.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/15_UMAP.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 <hr style="border: 2px solid #ddd; margin: 50px 0;">
 
@@ -954,7 +954,7 @@ FeaturePlot(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/16_UMAPmt.png" alt="UMAPmt" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/16_UMAPmt.png" alt="UMAPmt" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ```r
 # Plot total UMI counts per cell
@@ -968,7 +968,7 @@ FeaturePlot(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/17_UMAPcount.png" alt="UMAPcount" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/17_UMAPcount.png" alt="UMAPcount" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ```r
 # Plot number of genes detected per cell
@@ -982,7 +982,7 @@ FeaturePlot(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/18_UMAPfeature.png" alt="UMAPfeature" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/18_UMAPfeature.png" alt="UMAPfeature" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 > If certain clusters show elevated `percent_mt`, low `nFeature_RNA` or low `nCount_RNA`, this could indicate that the clusters are driven by **technical noise**, rather than true biological differences.
 
@@ -1048,14 +1048,14 @@ Visual inspection of expression patterns helps match clusters with cell types.
 VlnPlot(sobj_filtrd, features = marker_genes$CD8)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/19_VlnMarker.png" alt="VlnMarker" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/19_VlnMarker.png" alt="VlnMarker" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ```r
 # UMAP overlays for the same markers
 FeaturePlot(sobj_filtrd, features = marker_genes$CD8)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/20_VlnMarker.png" alt="VlnMarker" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/20_VlnMarker.png" alt="VlnMarker" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 
 To explore all cell types at once:
@@ -1069,7 +1069,7 @@ DotPlot(sobj_filtrd, features = marker_genes) +
   )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/21_dotplot.png" alt="dotplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1200" height="784" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/21_dotplot.png" alt="dotplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ### Rename clusters based on marker profiles
 
@@ -1104,7 +1104,7 @@ DimPlot(sobj_filtrd, reduction = "umap", label = TRUE)
 DimPlot(sobj_filtrd, reduction = "umap", label = TRUE, label.box = TRUE) # add label box
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/21_UMAPannot.png" alt="UMAPannot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="464" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/21_UMAPannot.png" alt="UMAPannot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Using canonical marker genes and DotPlot visualization, we annotated the eight identified clusters into distinct immune cell populations. Cluster 3 showed high expression of **CD8A, CD8B and GZMB**, consistent with **CD8+ T cells**. Cluster 2 expressed **CCR7, CD27 and CD28**, identifying it as **naïve CD4+ T cells**, while cluster 0 was enriched for **S100A4 and CD44**, characteristic of **CD4 memory T cells**. Cluster 1 displayed strong expression of **CD14 and FCGR3A**, typical of **monocytes**, and cluster 6 expressed **MS4A1, CD79A and CD74**, marking it as **B cells**. Cluster 5 showed robust **NKG7, GNLY and KLRD1** expression, classifying it as **NK cells**. Cluster 4 had weak expression of **FOXP3 and IL2RA**, suggesting a population of **regulatory T cells**. Finally, cluster 7 showed strong expression of **FCER1A, CLEC10A and ITGAX**, clearly identifying it as **dendritic cells**.
 
@@ -1194,7 +1194,7 @@ DoHeatmap(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/22_heatmap.png" alt="22_heatmap" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="639" height="784" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Seurat/22_heatmap.png" alt="22_heatmap" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 > The heatmap illustrates **cluster-specific gene expression patterns**, helping identify candidate marker genes for downstream **cluster annotation**.
 

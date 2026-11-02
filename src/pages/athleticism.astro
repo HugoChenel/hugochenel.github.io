@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import TopicGrid from "../components/TopicGrid.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import ScrollProgress from "../components/ScrollProgress.astro";
+import VideoReel from "../components/VideoReel.astro";
 import { readdirSync } from 'fs';
 import { join } from 'path';
 
@@ -13,6 +14,23 @@ function buildAlbum(publicRelPath: string, prefix: string): { src: string; capti
       .filter(f => pattern.test(f))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
       .map(f => ({ src: `/${publicRelPath}/${f}`, caption: '' }));
+  } catch {
+    return [];
+  }
+}
+
+// Any .mp4/.webm in the folder, sorted by name. Optional poster: same name + "-poster.jpg|png|webp".
+function buildVideos(publicRelPath: string): { src: string; poster?: string }[] {
+  try {
+    const files = readdirSync(join(process.cwd(), 'public', publicRelPath));
+    return files
+      .filter(f => /\.(mp4|webm)$/i.test(f))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+      .map(f => {
+        const base = f.replace(/\.[^.]+$/, '');
+        const poster = files.find(p => p.toLowerCase().startsWith(`${base.toLowerCase()}-poster.`));
+        return { src: `/${publicRelPath}/${f}`, poster: poster ? `/${publicRelPath}/${poster}` : undefined };
+      });
   } catch {
     return [];
   }
@@ -77,7 +95,7 @@ const prs = {
     { label: "Weighted dip (1RM)", value: "80 kg" },
     { label: "Muscle-ups", value: "16 reps" },
     { label: "Weighted muscle-up (1RM)", value: "15 kg" },
-    { label: "Dead hang", value: "2:35" },
+    { label: "Dead hang", value: "2:48" },
     { label: "Plank", value: "12:18" },
   ],
   jumps: [
@@ -107,7 +125,6 @@ const prs = {
 const competitionGroups = [
   {
     group: "Hyrox",
-    image: "/assets/images/athleticism/Hyrox1.jpg",
     links: [{ label: "All races", href: "https://www.hyresult.com/athlete/hugo-chenel?tab=races" }],
     tabs: ["Open Solo", "Open Doubles"],
     races: [
@@ -122,7 +139,6 @@ const competitionGroups = [
   },
   {
     group: "CrossFit",
-    image: "/assets/images/athleticism/crossfit.jpg",
     links: [{ label: "Games profile", href: "https://games.crossfit.com/athlete/2736016" }],
     races: [
       { event: "CrossFit Open 2026", date: "2026", result: "Level 8 · 13–23% · Advanced", href: "https://games.crossfit.com/leaderboard/open/2026?view=0&division=1&region=0&athlete=2736016&scaled=0&sort=0" },
@@ -131,7 +147,6 @@ const competitionGroups = [
   },
   {
     group: "Red Bull 400",
-    image: "/assets/images/athleticism/RedBull400.webp",
     links: [],
     races: [
       { event: "Courchevel, France", date: "2025", result: "05:22 · Semi-Final", href: "https://www.redbull.com/fr-fr/events/red-bull-400" },
@@ -139,7 +154,6 @@ const competitionGroups = [
   },
   {
     group: "Races",
-    image: "/assets/images/athleticism/Hyrox2.jpg",
     links: [
       { label: "Strava", href: "https://www.strava.com/athletes/125862142" },
       { label: "FFA", href: "https://www.athle.fr/athletes/690124/resultats" },
@@ -159,6 +173,8 @@ const competitionGroups = [
 
 const hyroxAlbum = buildAlbum('assets/images/athleticism/Hyrox', 'Hyrox');
 const racesAlbum = buildAlbum('assets/images/athleticism/Race', 'Race');
+const hyroxVideos = buildVideos('assets/images/athleticism/Hyrox/Videos');
+const racesVideos = buildVideos('assets/images/athleticism/Race/Videos');
 
 const physiologyCategories = [
   {
@@ -371,10 +387,7 @@ const trainingTools = [
         {competitionGroups.map((g, i) => (
           <>
             <div class="comp-group">
-              <div
-                class="comp-group-banner"
-                style={g.image ? `background-image: url('${g.image}')` : undefined}
-              >
+              <div class="comp-group-banner">
                 <div class="comp-group-banner-inner">
                   <h3 class="comp-group-title">{g.group}</h3>
                   {g.links && g.links.length > 0 && (
@@ -452,6 +465,7 @@ const trainingTools = [
                   </div>
                 </div>
               )}
+              {i === 0 && <VideoReel videos={hyroxVideos} label="Hyrox" />}
               {i === 3 && racesAlbum.length > 0 && (
                 <div class="comp-album">
                   <div class="ha-stage">
@@ -481,6 +495,7 @@ const trainingTools = [
                   </div>
                 </div>
               )}
+              {i === 3 && <VideoReel videos={racesVideos} label="Race" />}
             </div>
             {i === 0 && (
               <div class="pace-chart-wrap" id="hyroxChartWrap">

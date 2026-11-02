@@ -203,9 +203,9 @@ Mean UMIs per cell: 7644.85
 Mean mitochondrial percentage: 11.99%
 Mean ribosomal percentage: 25.85%
 ```
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure1.png" alt="Violin" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="635" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure1.png" alt="Violin" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure2.png" alt="Scatter" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1954" height="755" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure2.png" alt="Scatter" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 We annotated key gene types (mitochondrial, ribosomal, hemoglobin) and computed standard QC metrics using `scanpy`. These metrics are visualized using violin and scatter plots.
 
@@ -391,7 +391,7 @@ pct_counts_ribo:
   Max: 53.15
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure3.png" alt="QC_metrics" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="1418" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure3.png" alt="QC_metrics" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 <hr style="border: 2px solid #ddd; margin: 50px 0;">
 
@@ -433,7 +433,7 @@ regressing out ['total_counts', 'pct_counts_mt']
     sparse input is densified and may lead to high memory use
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure4.png" alt="HVGs" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1413" height="801" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure4.png" alt="HVGs" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Highly variable genes (HVGs) are those that show significantly more variability across cells than expected due to technical noise. Identifying HVGs is a key step in single-cell RNA-seq analysis, as these genes are most informative for distinguishing between different cell states and types.
 
@@ -554,7 +554,7 @@ Top 5 genes for PC3:
   TUBB1: 0.115
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure5.png" alt="PCA" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="1432" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure5.png" alt="PCA" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 **PCA** reduces dimensionality while preserving variance structure in gene expression.
 
@@ -766,7 +766,7 @@ print(f"UMAP coordinates shape: {adata.obsm['X_umap'].shape}")
 UMAP coordinates shape: (10508, 2)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure6.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="1319" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure6.png" alt="UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 We visualize cells in 2D UMAP space to assess both clustering and quality control signals.
 
@@ -781,7 +781,7 @@ These views help identify overclustering, technical artifacts or batch effects b
 ```python
 sc.pl.umap(adata, color=['leiden_0.15', 'louvain'], legend_loc='on data')
 ```
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure7.png" alt="Leiden" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1562" height="751" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure7.png" alt="Leiden" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 We compare Leiden and Louvain clustering on the same UMAP projection.
 
@@ -816,7 +816,7 @@ sc.pl.rank_genes_groups(adata, n_genes=5, sharey=False) # n_genes=20
 #marker_df = sc.get.rank_genes_groups_df(adata, group='0')  # change group as needed
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure8.png" alt="Diff_expr" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="1472" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure8.png" alt="Diff_expr" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 
 This plot shows the top 5 differentially expressed genes (DEGs) for each cluster (Leiden 0.15), computed using the Wilcoxon test.
@@ -910,7 +910,7 @@ WARNING: dendrogram data not found (using key=dendrogram_leiden_0.15). Running `
 Storing dendrogram info using `.uns['dendrogram_leiden_0.15']`
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure9.png" alt="stacked_violin" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="538" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure9.png" alt="stacked_violin" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 The stacked violin plot shows the expression of the top 5 marker genes for each cluster, identified using the Wilcoxon test.
 
@@ -951,9 +951,9 @@ sc.pl.matrixplot(adata,
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure10.png" alt="dotplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1953" height="1165" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure10.png" alt="dotplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure11.png" alt="matrixplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1956" height="1165" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure11.png" alt="matrixplot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 To interpret cell clusters, we visualized the expression of well-established PBMC marker genes across clusters:
 
@@ -986,7 +986,7 @@ sc.pl.umap(adata, color='cell_type', legend_loc='on data',
            legend_fontsize=10, legend_fontoutline=2, frameon=False)
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure12.png" alt="annotated_UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="664" height="694" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure12.png" alt="annotated_UMAP" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Using known marker genes and expression patterns, we mapped Leiden clusters to specific PBMC cell types. The annotated UMAP plot below displays the resulting assignments, enabling biological interpretation of clusters:
 
@@ -1014,7 +1014,7 @@ sc.pl.umap(
 )
 ```
 
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure13.png" alt="validation" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="2000" height="611" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure13.png" alt="validation" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 We visualized canonical marker genes across the UMAP to validate cluster-specific expression:
 
@@ -1041,7 +1041,7 @@ running PAGA
     'paga/connectivities_tree', connectivities subtree (adata.uns) (0:00:00)
 --> added 'pos', the PAGA positions (adata.uns['paga'])
 ```
-<img src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure14.png" alt="trajectory" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="662" height="704" src="/assets/images/blog/Preprocessing-scRNA-seq-data-with-Scanpy/figure14.png" alt="trajectory" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ```
 computing UMAP

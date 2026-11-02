@@ -509,7 +509,7 @@ const languages = [
       <h2 class="section-title">Thesis</h2>
       <div class="thesis-card">
         <aside class="thesis-card-accent">
-          <img src="/assets/images/science/universite_toulouse.png" alt="University of Toulouse" class="thesis-logo" />
+          <img src="/assets/images/science/universite_toulouse.png" alt="University of Toulouse" class="thesis-logo" loading="lazy" decoding="async" />
           <span class="thesis-eyebrow">PhD Thesis · 2026</span>
         </aside>
         <div class="thesis-card-inner">
@@ -638,7 +638,7 @@ const languages = [
           <div class:list={["exp-item", `exp-item--${e.type}`]}>
             <div class="exp-left">
               <div class="exp-logo-wrap">
-                <img src={e.logo} alt={e.org} class="exp-logo" />
+                <img src={e.logo} alt={e.org} class="exp-logo" loading="lazy" decoding="async" />
               </div>
               <span class="exp-period">{e.period}</span>
               <span class="exp-location">{e.location}</span>
@@ -673,7 +673,7 @@ const languages = [
             <div class="edu-content">
               <p class="edu-degree">{e.degree}</p>
               <div class="edu-institution-row">
-                {e.logo && <img src={e.logo} alt={e.institution} class="edu-logo" />}
+                {e.logo && <img src={e.logo} alt={e.institution} class="edu-logo" loading="lazy" decoding="async" />}
                 <p class="edu-institution">{e.institution}</p>
               </div>
               <ul class="edu-courses">

@@ -25,7 +25,7 @@ RNA‑seq has become an indispensable tool for transcriptomic analysis. In this 
 The following flowchart illustrates the general structure of the RNA-seq differential expression pipeline implemented in this tutorial.
 While the details will unfold step by step, this high-level view helps frame the key stages (from raw gene counts to biological insight).
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/Workflow.png" alt="Workflow" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="502" height="606" src="/assets/images/blog/bulk-rna-seq-analysis/Workflow.png" alt="Workflow" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ---
 
@@ -144,7 +144,7 @@ We also have the possibility to work with clinical metadata (like gender or smok
 The DESeq2 model **estimates gene-wise log2 fold changes by comparing the mean expression levels between groups**.
 As shown below, if the treatment and control means differ substantially for a given gene (Gene A), a non-zero log2 fold change is observed, which indicate differential expression.
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/DESeq2_model.png" alt="DESeq2 model" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1212" height="510" src="/assets/images/blog/bulk-rna-seq-analysis/DESeq2_model.png" alt="DESeq2 model" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 ```r
 # -------------------------------
@@ -305,7 +305,7 @@ pheatmap(vsd_cor,
          main = "Hierarchical clustering heatmap by sample type")
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/Heatmap.png" alt="Heatmap" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1738" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/Heatmap.png" alt="Heatmap" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 This heatmap shows the **Pearson correlation** between all samples after variance-stabilizing transformation (VST). **Hierarchical clustering** reveals **clear separation between tumor and normal samples**, which is an indicator of consistent expression profiles within each group and successful normalization.
 Use this plot to check for potential outliers, mislabeled samples or unexpected batch effects.
@@ -321,11 +321,11 @@ plotPCA(vsd, intgroup = c("sample_type", "gender")) +
   theme(plot.title = element_text(hjust = 0.5))
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/PCA1.png" alt="PCA1" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1738" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/PCA1.png" alt="PCA1" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 This PCA shows **clear separation between tumor and normal samples along PC1** (explaining 55% of the variance). Such clustering suggests that the **biological condition (tumor vs normal) is the dominant source of variation**. It supports the relevance of differential expression analysis.
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/PCA2.png" alt="PCA2" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1738" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/PCA2.png" alt="PCA2" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Including **gender as a grouping factor** helps reveal potential confounding. Here, **while sample type still drives most of the separation**, some additional structure could be appearing along **PC2**. If this is the case, **gender may explain some expression variance** and should be modeled as a covariate in downstream analysis.
 
@@ -335,7 +335,7 @@ plotMA(res, ylim = c(-8, 8))
 title(main = "MA plot", cex.main = 1.5)
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/MA.png" alt="MA plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1738" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/MA.png" alt="MA plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Each dot represents a gene. The x-axis shows the **mean normalized count** (a proxy for expression level) and the y-axis shows the **log2 fold change between tumor and normal samples**.
 - Genes with low expression tend to have more variability (clouded bottom-left area).
@@ -361,7 +361,7 @@ ggplot(res_df, aes(x = log2FoldChange, y = -log10(padj), color = threshold)) +
   scale_color_discrete(name = "Adj. p-value < 0.05")
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/Volcano.png" alt="Volcano plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="1738" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/Volcano.png" alt="Volcano plot" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Each point represents a gene, plotted by its **log2 fold change (x-axis)** and **-log10 adjusted p-value (y-axis)**. Genes with both large expression differences and high statistical significance appear toward the top left or top right.
 - Red dashed lines indicate typical cutoffs: |log2FC| > 1 and adjusted p-value < 0.05.
@@ -400,7 +400,7 @@ dotplot(ego, showCategory = 10) +
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/GO1.png" alt="GO enrichment" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="880" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/GO1.png" alt="GO enrichment" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 Enriched Gene Ontology (GO) terms are ranked by adjusted p-value and plotted by GeneRatio (number of genes in the input list associated with the term divided by total genes in the term).
 - Dot size reflects the number of significant genes associated with each GO term.
@@ -476,7 +476,7 @@ dotplot(cc_entrez, showCategory = 10) +
   theme(plot.title = element_text(hjust = 0.5, face = "bold"))
 ```
 
-<img src="/assets/images/blog/bulk-rna-seq-analysis/GO2.png" alt="GO enrichment comparison" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
+<img loading="lazy" decoding="async" width="880" height="771" src="/assets/images/blog/bulk-rna-seq-analysis/GO2.png" alt="GO enrichment comparison" style="width:100%; height:auto; border: 1px solid #ccc; border-radius: 2px;">
 
 This **compareCluster analysis** shows enriched Biological Process GO terms for genes upregulated in either Primary Tumor or Solid Tissue Normal samples.
 - The x-axis groups gene sets by condition.

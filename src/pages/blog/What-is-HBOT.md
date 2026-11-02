@@ -12,7 +12,7 @@ Here's how it works: you enter a hyperbaric chamber (either hard shell or soft) 
 
 That pressure matters. Under this kind of pressure, the body **absorbs dramatically more oxygen**, not just through red blood cells but also directly into plasma, lymphatic system, cerebrospinal fluid and all tissues of the organism. This is key: under higher pressure, **oxygen dissolves not just into red blood cells but directly into plasma, lymph and other fluids** (a process that isn't possible under normal conditions). This means tissues that are typically oxygen-deprived (like injured muscles, inflamed nerves, poorly perfused brain areas, …) can receive a surge of oxygen to kickstart healing and regeneration. The higher the ATA, the deeper the oxygen penetration, though protocols vary depending on the goal (recovery vs brain healing vs anti-aging). Some sessions use **pure oxygen** (the one I'm doing), while others use **compressed air with oxygen masks**. In a typical session (60 to 90 minutes), the body becomes super-saturated with oxygen.
 
-<img src="/assets/images/blog/What-is-HBOT/HBOT1.jpg" alt="HBOT chamber" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
+<img loading="lazy" decoding="async" width="1500" height="2000" src="/assets/images/blog/What-is-HBOT/HBOT1.jpg" alt="HBOT chamber" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
 
 ## Why should you care?
 
@@ -66,7 +66,7 @@ HBOT is now being discussed alongside fasting, NAD+ boosting compounds, cryother
 
 Could just sitting in a pressurized tube really do all this? So I tried it.
 
-<img src="/assets/images/blog/What-is-HBOT/HBOT2.jpg" alt="HBOT session" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
+<img loading="lazy" decoding="async" width="1500" height="2000" src="/assets/images/blog/What-is-HBOT/HBOT2.jpg" alt="HBOT session" style="width:100%; max-width:500px; height:auto; display:block; margin:auto;" />
 
 After a few sessions, I noticed a big shift. My workouts felt smoother. My sleep deepened. Muscle soreness vanished. I had more energy, more focus and a weird sense of resilience, like my **body was more ready**.
 

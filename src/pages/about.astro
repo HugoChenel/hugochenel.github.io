@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 
-const roles = ["PhD Candidate in STEM", "Hybrid Athlete", "Biohacker"];
+const roles = ["PhD in STEM", "Hybrid Athlete", "Biohacker"];
 
 const currently = [
   { label: "PhD",      value: "Machine learning for genomics · CRCT, Toulouse" },
@@ -51,7 +51,7 @@ const pages = [
 ];
 ---
 
-<Layout title="About — Hugo Chenel" description="PhD candidate in Machine learning for genomics, hybrid athlete and biohacker based in Toulouse.">
+<Layout title="About — Hugo Chenel" description="PhD in Machine learning for genomics, hybrid athlete and biohacker based in Toulouse.">
 
   <!-- Hero -->
   <div class="about-hero-wrap hero-bg hero-bg--about">
@@ -59,9 +59,9 @@ const pages = [
       <div class="about-hero">
         <div class="about-hero-left">
           <p class="about-eyebrow">About</p>
-          <h1 class="about-name">Hugo Chenel</h1>
+          <h1 class="about-name">Dr. Hugo Chenel</h1>
           <p class="about-lead">
-            I'm a PhD candidate at the Cancer Research Center of Toulouse (CRCT) and a research engineer at Evotec, where I develop computational models of tumor progression from multi-omics data.
+            I completed my PhD at the Cancer Research Center of Toulouse (CRCT) and worked as a research engineer at Evotec, where I developed computational models of tumor progression from multi-omics data.
           </p>
           <p class="about-lead">
             Alongside my research, I train as a hybrid athlete, competing in Hyrox, CrossFit, and road races.
@@ -163,10 +163,14 @@ const pages = [
           <p class="contact-eyebrow">Contact</p>
           <h2 class="contact-heading">Get in touch</h2>
           <p class="contact-sub">Whether it's about research, training, collaboration or just a question — feel free to reach out.</p>
+          <p class="contact-sub contact-direct">
+            Or email me directly at
+            <a href="mailto:hugochenel.contact@gmail.com">hugochenel.contact@gmail.com</a>
+          </p>
         </div>
         <form
           class="contact-form"
-          action="https://formspree.io/hugo1chenel@gmail.com"
+          action="https://formspree.io/hugochenel.contact@gmail.com"
           method="POST"
         >
           <div class="form-row">
@@ -274,7 +278,7 @@ const pages = [
 
   .about-name {
     font-family: var(--font-serif);
-    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    font-size: clamp(1.9rem, 4.25vw, 3.2rem);
     font-weight: 400;
     line-height: 1.0;
     color: var(--text);
@@ -610,7 +614,7 @@ const pages = [
     }
 
     .about-name {
-      font-size: clamp(1.9rem, 8vw, 3.75rem);
+      font-size: clamp(1.65rem, 7vw, 3.2rem);
     }
   }
 
@@ -674,6 +678,17 @@ const pages = [
     font-weight: 300;
     line-height: 1.75;
     color: var(--text-muted);
+  }
+
+  .contact-direct {
+    margin-top: 1rem;
+  }
+
+  .contact-direct a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
   }
 
   .contact-form {

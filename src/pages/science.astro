@@ -517,7 +517,7 @@ const languages = [
           <div class="thesis-meta-details">
             <div class="thesis-supervisors-row">
               <span class="thesis-meta-label">Supervisors</span>
-              <span class="thesis-supervisor-names">Dr. Vera Pancaldi &amp; Dr. Andrei Zinovyev</span>
+              <span class="thesis-supervisor-names">Dr. Vera Pancaldi <a href="https://scholar.google.com/citations?user=MHKuAGIAAAAJ" target="_blank" rel="noopener" class="scholar-mini" title="Vera Pancaldi on Google Scholar" aria-label="Vera Pancaldi on Google Scholar"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg></a> &amp; Dr. Andrei Zinovyev <a href="https://scholar.google.com/citations?user=r29H9sQAAAAJ" target="_blank" rel="noopener" class="scholar-mini" title="Andrei Zinovyev on Google Scholar" aria-label="Andrei Zinovyev on Google Scholar"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg></a></span>
             </div>
             <div class="thesis-badges">
               <span class="thesis-badge">CIFRE funding</span>
@@ -1317,6 +1317,30 @@ const languages = [
     font-style: italic;
     color: var(--text);
     line-height: 1.4;
+  }
+  .scholar-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0 0.1rem 0 0.3rem;
+    vertical-align: -0.2em;
+    border-radius: 4px;
+    background: var(--accent-light);
+    color: var(--accent);
+    text-decoration: none;
+    transition: background var(--transition), color var(--transition), transform var(--transition);
+  }
+  .scholar-mini:hover,
+  .scholar-mini:focus-visible {
+    background: var(--accent);
+    color: var(--bg-card);
+    transform: translateY(-1px);
+  }
+  .scholar-mini:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .thesis-badges {

@@ -58,11 +58,22 @@ const pressItems = await Promise.all(
   pressSources.map(async (item) => {
     const online = item.url && !(await isDead(item.url));
     if (item.url && !online) console.warn(`[outreach] ${item.url} is dead, linking the PDF instead`);
+    // "(PDF)" only flags a fallback copy; an article that only exists as a PDF reads normally
     return online
       ? { ...item, href: item.url!, cta: "Lire l'article" }
-      : { ...item, href: item.pdf, cta: "Lire l'article (PDF)" };
+      : { ...item, href: item.pdf, cta: item.url ? "Lire l'article (PDF)" : "Lire l'article" };
   }),
 );
+/** Ambassador article: online page, with a local PDF copy as backup. */
+const ligueArticle = {
+  url: "https://liguecancer31.fr/scientifique-et-athlete/",
+  pdf: "/assets/images/outreach/Ligue_contre_le_Cancer_31_Scientifique_et_Athlete.pdf",
+};
+const ligueOnline = !(await isDead(ligueArticle.url));
+if (!ligueOnline) console.warn(`[outreach] ${ligueArticle.url} is dead, linking the PDF instead`);
+const ligueHref = ligueOnline ? ligueArticle.url : ligueArticle.pdf;
+const ligueSource = ligueOnline ? "À lire sur liguecancer31.fr" : "À lire (PDF)";
+
 const pressYears = [...new Set(pressItems.map((i) => i.year))].map((year) => ({
   year,
   items: pressItems.filter((i) => i.year === year),
@@ -108,11 +119,8 @@ const missionItems = [
   <!-- ── 1. Apparitions Médiatiques ── -->
   <section class="section press" aria-labelledby="press-title">
     <div class="container">
-      <div class="section-header press-header">
+      <div class="section-header">
         <h2 class="section-title" id="press-title">Apparitions Médiatiques</h2>
-        <p class="press-count">
-          {pressItems.length} parutions · {pressYears[pressYears.length - 1].year}–{pressYears[0].year}
-        </p>
       </div>
 
       <ol class="press-timeline">
@@ -161,9 +169,8 @@ const missionItems = [
   <!-- ── 2. Affiliations & Leadership ── -->
   <section class="section section--accent affil" aria-labelledby="affil-title">
     <div class="container">
-      <div class="section-header affil-header">
+      <div class="section-header">
         <h2 id="affil-title" class="section-title">Affiliations &amp; Leadership</h2>
-        <p class="affil-header__note">Engagement associatif · Haute‑Garonne</p>
       </div>
 
       <article class="affil-card">
@@ -191,13 +198,13 @@ const missionItems = [
             </p>
 
             <a
-              href="https://liguecancer31.fr/scientifique-et-athlete/"
+              href={ligueHref}
               class="affil-link"
               target="_blank"
               rel="noopener noreferrer"
             >
               <span class="affil-link__text">
-                <span class="affil-link__source">À lire sur liguecancer31.fr</span>
+                <span class="affil-link__source">{ligueSource}</span>
                 <span class="affil-link__title">Scientifique &amp; Athlète&nbsp;: unir la recherche et le sport contre le cancer</span>
               </span>
               <svg class="affil-link__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -292,22 +299,6 @@ const missionItems = [
   }
 
   /* ── Press (Apparitions Médiatiques) ── */
-  .press-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    flex-wrap: wrap;
-  }
-
-  .press-count {
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
   .press-timeline {
     list-style: none;
     display: flex;
@@ -499,22 +490,6 @@ const missionItems = [
   }
 
   /* ── Affiliations & Leadership ── */
-  .affil-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    flex-wrap: wrap;
-  }
-
-  .affil-header__note {
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
   .affil-card {
     background: var(--bg);
     border: 1px solid var(--border);

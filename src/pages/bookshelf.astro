@@ -1,0 +1,91 @@
+---
+/* BookshelfPage — /bookshelf */
+import Layout from "../layouts/Layout.astro";
+import BookshelfIntro from "../components/bookshelf/BookshelfIntro.astro";
+import BookshelfSection from "../components/bookshelf/BookshelfSection.astro";
+import { getBookshelfSections } from "../data/bookshelf";
+
+const sections = getBookshelfSections();
+
+const title = "Bookshelf — Hugo Chenel";
+const description =
+  "A library of ideas on life, human nature, truth, discovery, strength, ambition, beauty, love, character, and the possibilities of experience.";
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Bookshelf",
+  description,
+  url: pageUrl,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: sections.reduce((n, s) => n + s.books.length, 0),
+    itemListElement: sections
+      .flatMap((s) => s.books)
+      .map((book, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Book",
+          name: book.title,
+          author: book.author,
+          ...(book.originalTitle && { alternateName: book.originalTitle }),
+          ...(book.externalUrl && { url: book.externalUrl }),
+        },
+      })),
+  },
+};
+---
+
+<Layout title={title} description={description}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- Hide cards before first paint only when motion is welcome; revealed per section below -->
+  <script is:inline>
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('shelf-motion');
+    }
+  </script>
+
+  <BookshelfIntro
+    eyebrow="Bookshelf"
+    title="Bookshelf"
+    paragraphs={[
+      "How fully can a human being live?",
+      "A library of ideas on life, human nature, truth, discovery, strength, ambition, beauty, love, character, and the possibilities of experience.",
+      "Books provide perspective. Life puts them to the test.",
+    ]}
+    coda="Understand deeply. Explore widely. Live intensely. Love fully."
+    sections={sections}
+  />
+
+  {sections.map((section, i) => (
+    <BookshelfSection section={section} number={i + 1} eagerCount={i === 0 ? 6 : 0} />
+  ))}
+
+  <script is:inline>
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains('shelf-motion')) return;
+      var sections = document.querySelectorAll('[data-shelf-section]');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      sections.forEach(function (s) { io.observe(s); });
+      // Safety net: never leave content hidden (e.g. print, odd viewports)
+      window.addEventListener('beforeprint', function () { root.classList.remove('shelf-motion'); });
+      setTimeout(function () {
+        sections.forEach(function (s) {
+          var r = s.getBoundingClientRect();
+          if (r.top < window.innerHeight && r.bottom > 0) s.classList.add('is-in');
+        });
+      }, 1200);
+    })();
+  </script>
+</Layout>

@@ -188,7 +188,7 @@ Hybrid athlete training weekly structure: zone-2 cardio runs (3–4×/week), str
     category: 'Outreach',
     excerpt: 'Media appearances and public communication around cancer research, sport, and health in France.',
     tags: ['outreach', 'media', 'science communication', 'cancer', 'public speaking', 'France'],
-    headings: ['Apparitions Médias', 'Mission', 'Prévention', 'Recherche'],
+    headings: ['Apparitions Médiatiques', 'Mission', 'Prévention', 'Recherche'],
     body: `Science outreach and public communication around cancer research, athletic performance, and health optimisation. Media appearances in France covering PhD research in computational oncology, cancer prevention, and the intersection of sport and science. Cancer prevention: 40% of cancers can be avoided through better information and lifestyle choices. The outreach mission covers prevention education, patient support, and research funding advocacy.`,
   },
   {

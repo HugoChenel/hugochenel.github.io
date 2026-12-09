@@ -1,0 +1,50 @@
+---
+import type { Book } from "../../data/bookshelf";
+import BookshelfCard from "./BookshelfCard.astro";
+
+interface Props {
+  books: Book[];
+  /** Number of leading items whose images load eagerly (above the fold). */
+  eagerCount?: number;
+}
+
+const { books, eagerCount = 0 } = Astro.props;
+---
+
+<ul class="shelf-grid" role="list">
+  {books.map((book, i) => <BookshelfCard book={book} index={i} eager={i < eagerCount} />)}
+</ul>
+
+<style>
+  .shelf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+  }
+
+  @media (min-width: 560px) {
+    .shelf-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem 1.25rem;
+    }
+  }
+
+  @media (min-width: 780px) {
+    .shelf-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .shelf-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .shelf-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+</style>

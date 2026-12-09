@@ -9,17 +9,25 @@ const {
   description = "Science, sport, and biohacking.",
 } = Astro.props;
 
-const navLinks = [
+// Shown inline in the header (folded into the menu on small screens)
+const primaryLinks = [
   { href: "/science", label: "Science" },
   { href: "/biohacking", label: "Biohacking" },
   { href: "/athleticism", label: "Athleticism" },
+];
+// Shown only in the "Menu" dropdown
+const menuLinks = [
   { href: "/blog", label: "Blog" },
+  { href: "/bookshelf", label: "Bookshelf" },
   { href: "/outreach", label: "Outreach" },
   { href: "/about", label: "About" },
-  { href: "/books", label: "Books", special: true },
 ];
+const booksLink = { href: "/books", label: "Books" };
 
 const currentPath = Astro.url.pathname;
+// Segment-aware match, so "/bookshelf" doesn't also activate "/books"
+const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+const menuHasActive = menuLinks.some((l) => isActive(l.href));
 
 // Privacy-friendly analytics (GoatCounter: no cookies, no personal data, no consent banner needed).
 // Set to your GoatCounter code, e.g. "hugochenel" for https://hugochenel.goatcounter.com.
@@ -67,25 +75,71 @@ const GOATCOUNTER_CODE = "hugochenel";
   </head>
   <body>
     <header class="site-header">
-      <nav class="nav-inner">
+      <nav class="nav-inner" aria-label="Main">
         <a href="/" class="nav-logo">Hugo Chenel, PhD</a>
-        <ul class="nav-links" id="nav-links">
-          {
-            navLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class:list={["nav-link", { active: currentPath.startsWith(link.href) }, { "nav-link--ask": link.special }]}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <button class="nav-burger" id="nav-burger" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
-          <span></span><span></span><span></span>
-        </button>
+        <div class="nav-right">
+          <ul class="nav-links">
+            {
+              primaryLinks.map((link) => (
+                <li>
+                  <a href={link.href} class:list={["nav-link", { active: isActive(link.href) }]} aria-current={isActive(link.href) ? "page" : undefined}>
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+
+          <a href={booksLink.href} class:list={["nav-link nav-link--ask nav-books", { active: isActive(booksLink.href) }]} aria-current={isActive(booksLink.href) ? "page" : undefined}>
+            {booksLink.label}
+          </a>
+
+          <div class="nav-menu" data-nav-menu>
+            <button
+              type="button"
+              class:list={["nav-menu-btn", { "has-active": menuHasActive }]}
+              id="nav-menu-btn"
+              aria-expanded="false"
+              aria-controls="nav-menu-panel"
+            >
+              <span>Menu</span>
+              <svg class="nav-menu-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 4.75 6 7.75l3-3" />
+              </svg>
+            </button>
+
+            <div class="nav-menu-panel" id="nav-menu-panel">
+              <ul class="nav-menu-group nav-menu-group--compact">
+                {
+                  primaryLinks.map((link) => (
+                    <li>
+                      <a href={link.href} class:list={["nav-menu-item", { active: isActive(link.href) }]} aria-current={isActive(link.href) ? "page" : undefined}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              <ul class="nav-menu-group">
+                {
+                  menuLinks.map((link) => (
+                    <li>
+                      <a href={link.href} class:list={["nav-menu-item", { active: isActive(link.href) }]} aria-current={isActive(link.href) ? "page" : undefined}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+              <ul class="nav-menu-group nav-menu-group--compact">
+                <li>
+                  <a href={booksLink.href} class:list={["nav-menu-item nav-menu-item--books", { active: isActive(booksLink.href) }]} aria-current={isActive(booksLink.href) ? "page" : undefined}>
+                    {booksLink.label}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
           <!-- Sun (shown in dark mode) -->
           <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -104,6 +158,7 @@ const GOATCOUNTER_CODE = "hugochenel";
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
+        </div>
       </nav>
     </header>
 
@@ -143,21 +198,64 @@ const GOATCOUNTER_CODE = "hugochenel";
 </html>
 
 <script>
-  // Hamburger navigation
-  const burger   = document.getElementById('nav-burger');
-  const navLinks = document.getElementById('nav-links');
-  burger?.addEventListener('click', () => {
-    const isOpen = navLinks?.classList.toggle('nav-open');
-    burger.setAttribute('aria-expanded', String(!!isOpen));
-    burger.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
-  });
-  navLinks?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      navLinks.classList.remove('nav-open');
-      burger?.setAttribute('aria-expanded', 'false');
-      burger?.setAttribute('aria-label', 'Open navigation');
+  // Menu dropdown (disclosure pattern)
+  const menu      = document.querySelector<HTMLElement>('[data-nav-menu]');
+  const menuBtn   = document.getElementById('nav-menu-btn');
+  const menuPanel = document.getElementById('nav-menu-panel');
+
+  if (menu && menuBtn && menuPanel) {
+    const items = () =>
+      Array.from(menuPanel.querySelectorAll<HTMLAnchorElement>('a')).filter((a) => a.offsetParent !== null);
+    const isOpen = () => menu.dataset.open === 'true';
+
+    const setOpen = (open: boolean, focus?: 'first' | 'last' | 'button') => {
+      menu.dataset.open = String(open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      if (open && focus) {
+        requestAnimationFrame(() => {
+          const list = items();
+          (focus === 'last' ? list[list.length - 1] : list[0])?.focus();
+        });
+      }
+      if (!open && focus === 'button') menuBtn.focus();
+    };
+
+    menuBtn.addEventListener('click', () => setOpen(!isOpen()));
+
+    menuBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setOpen(true, e.key === 'ArrowDown' ? 'first' : 'last');
+      }
     });
-  });
+
+    menuPanel.addEventListener('keydown', (e) => {
+      const list = items();
+      const i = list.indexOf(document.activeElement as HTMLAnchorElement);
+      let next: HTMLAnchorElement | undefined;
+      if (e.key === 'ArrowDown') next = list[(i + 1) % list.length];
+      else if (e.key === 'ArrowUp') next = list[(i - 1 + list.length) % list.length];
+      else if (e.key === 'Home') next = list[0];
+      else if (e.key === 'End') next = list[list.length - 1];
+      if (next) { e.preventDefault(); next.focus(); }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) setOpen(false, 'button');
+    });
+
+    // Close on outside click, when focus leaves the menu, or when a page is chosen
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !menu.contains(e.target as Node)) setOpen(false);
+    });
+    menu.addEventListener('focusout', (e) => {
+      const to = (e as FocusEvent).relatedTarget as Node | null;
+      if (isOpen() && to && !menu.contains(to)) setOpen(false);
+    });
+    menuPanel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    // Restored from the back/forward cache: start closed
+    window.addEventListener('pageshow', () => setOpen(false));
+  }
 
   const btn = document.getElementById('theme-toggle');
   btn?.addEventListener('click', () => {
@@ -329,6 +427,8 @@ const GOATCOUNTER_CODE = "hugochenel";
     letter-spacing: var(--tracking-snug);
     color: var(--text);
     line-height: 1;
+    white-space: nowrap;
+    margin-right: 1.5rem;
     transition: color var(--transition);
   }
 
@@ -336,9 +436,15 @@ const GOATCOUNTER_CODE = "hugochenel";
     color: var(--accent);
   }
 
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
   .nav-links {
     display: flex;
-    gap: 2.5rem;
+    gap: 2.25rem;
   }
 
   .nav-link {
@@ -406,6 +512,7 @@ const GOATCOUNTER_CODE = "hugochenel";
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    margin-left: -0.75rem;
     transition: color var(--transition), border-color var(--transition), transform var(--transition);
   }
 
@@ -498,39 +605,197 @@ const GOATCOUNTER_CODE = "hugochenel";
     padding: 0 2rem;
   }
 
-  /* ── Hamburger button ── */
-  .nav-burger {
-    display: none;
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius);
-    cursor: pointer;
-    flex-direction: column;
+  /* ── Menu dropdown ── */
+  .nav-menu {
+    position: relative;
+  }
+
+  .nav-menu-btn {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
-    flex-shrink: 0;
-    transition: border-color var(--transition), color var(--transition);
+    gap: 0.4rem;
+    position: relative;
+    background: none;
+    border: none;
+    padding: 0 0 3px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--text-muted);
+    transition: color var(--transition);
   }
-  .nav-burger:hover {
+
+  /* Same hairline as the inline links, marking the menu when it holds the current page */
+  .nav-menu-btn > span {
+    position: relative;
+    padding-bottom: 3px;
+    margin-bottom: -3px;
+  }
+  .nav-menu-btn > span::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition);
+  }
+  .nav-menu-btn.has-active > span::after { transform: scaleX(1); }
+
+  .nav-menu-btn:hover,
+  .nav-menu-btn.has-active,
+  .nav-menu[data-open="true"] .nav-menu-btn {
     color: var(--text);
-    border-color: var(--text-muted);
   }
-  .nav-burger span {
-    display: block;
-    width: 14px;
-    height: 1.5px;
-    background: currentColor;
-    border-radius: 1px;
-    transition: transform 0.22s var(--ease), opacity 0.18s var(--ease);
-    pointer-events: none;
+
+  .nav-menu-chevron {
+    width: 0.7rem;
+    height: 0.7rem;
+    transition: transform 0.22s var(--ease);
   }
-  .nav-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-  .nav-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-  .nav-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+  .nav-menu[data-open="true"] .nav-menu-chevron {
+    transform: rotate(180deg);
+  }
+
+  .nav-menu-panel {
+    position: absolute;
+    top: calc(100% + 1.35rem);
+    right: -1rem;
+    min-width: 13.5rem;
+    padding: 0.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.03);
+    z-index: 110;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transform-origin: top right;
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      visibility 0s linear 0.2s;
+  }
+  html.dark .nav-menu-panel {
+    background: var(--bg-card);
+    box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+
+  .nav-menu[data-open="true"] .nav-menu-panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      visibility 0s;
+  }
+
+  .nav-menu-group + .nav-menu-group {
+    margin-top: 0.4rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav-menu-group--compact { display: none; }
+  /* The first visible group never gets a divider */
+  .nav-menu-group--compact:first-child + .nav-menu-group {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .nav-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.86rem;
+    font-weight: 400;
+    letter-spacing: var(--tracking-snug);
+    line-height: var(--leading-ui);
+    color: var(--text-muted);
+    transition: color var(--transition), background-color var(--transition);
+  }
+
+  .nav-menu-item:hover,
+  .nav-menu-item:focus-visible {
+    color: var(--text);
+    background: var(--code-bg);
+  }
+  .nav-menu-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Current page: full-strength text and a small accent mark */
+  .nav-menu-item.active {
+    color: var(--text);
+  }
+  .nav-menu-item.active::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .nav-menu-item--books {
+    color: var(--accent);
+  }
+
+  /* ── Mid-size screens: tighter spacing so the full nav still fits ── */
+  @media (max-width: 1000px) {
+    .nav-right,
+    .nav-links {
+      gap: 1.25rem;
+    }
+  }
+
+  /* ── Small screens: everything lives in the menu ── */
+  @media (max-width: 760px) {
+    .nav-links,
+    .nav-books {
+      display: none;
+    }
+    .nav-right { gap: 1.5rem; }
+    .theme-toggle { margin-left: 0; }
+
+    .nav-inner { position: relative; }
+    .nav-menu { position: static; }
+    .nav-menu-group--compact { display: block; }
+    .nav-menu-group--compact:first-child + .nav-menu-group {
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-menu-panel {
+      top: calc(100% + 0.5rem);
+      left: 1.5rem;
+      right: 1.5rem;
+      min-width: 0;
+      max-height: calc(100dvh - 5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0.6rem;
+      transform-origin: top center;
+    }
+
+    .nav-menu-item {
+      padding: 0.85rem 0.9rem;
+      font-size: 0.95rem;
+    }
+  }
 
   @media (max-width: 640px) {
     /* Reveal animation is unreliable on mobile — show all sections immediately */
@@ -538,43 +803,10 @@ const GOATCOUNTER_CODE = "hugochenel";
       opacity: 1 !important;
       transform: none !important;
     }
-
-    .nav-burger { display: flex; }
-
-    .nav-links {
-      display: none;
-      position: absolute;
-      top: 64px;
-      left: 0;
-      right: 0;
-      flex-direction: column;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 0 2rem 0.75rem;
-      gap: 0;
-      box-shadow: var(--shadow-md);
-      z-index: 99;
-    }
-    .nav-links.nav-open { display: flex; }
-    .nav-links li { border-bottom: 1px solid var(--border); }
-    .nav-links li:last-child { border-bottom: none; }
-    .nav-link {
-      display: block;
-      padding: 0.9rem 0;
-      font-size: 0.78rem;
-      letter-spacing: var(--tracking-wide);
-    }
-    .nav-link::after { display: none; }
   }
 
-  @media (max-width: 680px) {
-    .nav-links {
-      gap: 1.1rem;
-    }
-    .nav-link {
-      font-size: 0.68rem;
-      letter-spacing: var(--tracking-wide);
-    }
+  @media (max-width: 480px) {
+    .nav-menu-panel { left: 1rem; right: 1rem; }
   }
 
   /* ── Mobile container & spacing ── */
@@ -602,7 +834,7 @@ const GOATCOUNTER_CODE = "hugochenel";
   .comp-group-link, .pub-badge, .award-badge, .lang-badge,
   .result-date, .result-category, .post-tag,
   .conf-count,
-  button:not(.theme-toggle) {
+  button:not(.theme-toggle):not(.nav-menu-btn) {
     border-radius: var(--radius) !important;
   }
 
@@ -660,7 +892,7 @@ const GOATCOUNTER_CODE = "hugochenel";
   }
 
   /* Button lift + shadow */
-  button:not(.theme-toggle),
+  button:not(.theme-toggle):not(.nav-menu-btn),
   .form-submit,
   .link-card,
   .comp-group-link,
@@ -673,7 +905,7 @@ const GOATCOUNTER_CODE = "hugochenel";
                 background var(--transition), color var(--transition),
                 border-color var(--transition), opacity var(--transition) !important;
   }
-  button:not(.theme-toggle):hover,
+  button:not(.theme-toggle):not(.nav-menu-btn):hover,
   .form-submit:hover,
   .link-card:hover,
   .comp-group-link:hover,
@@ -686,7 +918,7 @@ const GOATCOUNTER_CODE = "hugochenel";
   }
 
   /* Button :active press — cancel lift, simulate depression */
-  button:not(.theme-toggle):active,
+  button:not(.theme-toggle):not(.nav-menu-btn):active,
   .form-submit:active,
   .link-card:active,
   .comp-group-link:active,
@@ -851,7 +1083,7 @@ const GOATCOUNTER_CODE = "hugochenel";
     .hack-block,
     .rec-card,
     .focus-card,
-    button:not(.theme-toggle),
+    button:not(.theme-toggle):not(.nav-menu-btn),
     .link-card,
     .pub-link,
     .thesis-cta,

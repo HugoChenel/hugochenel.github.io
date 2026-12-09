@@ -1,0 +1,166 @@
+---
+import type { BookshelfSectionData } from "../../data/bookshelf";
+
+interface Props {
+  eyebrow: string;
+  /** Page title, styled like the other pages' titles. */
+  title: string;
+  /** Intro text, in reading order. */
+  paragraphs: string[];
+  /** Closing line, given quiet typographic emphasis. */
+  coda: string;
+  sections: BookshelfSectionData[];
+}
+
+const { eyebrow, title, paragraphs, coda, sections } = Astro.props;
+---
+
+<header class="shelf-hero hero-bg hero-bg--shelf">
+  <div class="container">
+    <p class="shelf-eyebrow">{eyebrow}</p>
+    <h1 class="shelf-title">{title}</h1>
+
+    <div class="shelf-intro">
+      {paragraphs.map((p) => <p class="shelf-intro__p">{p}</p>)}
+      <p class="shelf-intro__coda">{coda}</p>
+    </div>
+
+    <nav class="shelf-index" aria-label="Bookshelf sections">
+      <ul class="shelf-index__list">
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`} class="shelf-index__link">{s.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .shelf-hero {
+    padding: 6rem 0 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Quiet, paper-like bloom in the site's accent */
+  .hero-bg--shelf {
+    background-image:
+      var(--hero-noise),
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgba(42, 92, 69, 0.055) 0%, transparent 62%),
+      radial-gradient(ellipse 30% 45% at 0% 100%, rgba(42, 92, 69, 0.03) 0%, transparent 55%);
+    background-color: var(--bg);
+  }
+  :global(html.dark) .hero-bg--shelf {
+    background-image:
+      var(--hero-noise),
+      radial-gradient(ellipse 60% 80% at 100% 0%, rgba(82, 179, 130, 0.06) 0%, transparent 62%),
+      radial-gradient(ellipse 30% 45% at 0% 100%, rgba(82, 179, 130, 0.03) 0%, transparent 55%);
+  }
+
+  .shelf-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Same scale and spacing as the other page titles (e.g. Outreach) */
+  .shelf-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 5vw, 3.75rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 1.75rem;
+  }
+
+  .shelf-intro {
+    max-width: 36rem;
+  }
+
+  .shelf-intro__p {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: var(--leading-body);
+    color: var(--text-muted);
+  }
+
+  .shelf-intro__p + .shelf-intro__p {
+    margin-top: 1rem;
+  }
+
+  .shelf-intro__coda {
+    margin-top: 2rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.2rem;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-snug);
+    color: var(--text);
+  }
+
+  /* ── Section index: plain words, middle dots ── */
+  .shelf-index {
+    margin-top: 4.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .shelf-index__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: 0.25rem;
+  }
+
+  .shelf-index__list li + li::before {
+    content: "·";
+    margin: 0 0.85rem;
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+
+  .shelf-index__link {
+    font-size: 0.72rem;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.35rem 0;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size var(--transition-slow), color var(--transition);
+  }
+
+  .shelf-index__link:hover,
+  .shelf-index__link:focus-visible {
+    color: var(--text);
+    background-size: 100% 1px;
+  }
+
+  @media (max-width: 640px) {
+    .shelf-hero {
+      padding: 4rem 0 2.75rem;
+    }
+    .shelf-intro__coda {
+      font-size: 1.1rem;
+    }
+    .shelf-index {
+      margin-top: 3rem;
+    }
+    /* Lines wrap here, so drop the dots (a wrapped line would start with one) and space items instead. */
+    .shelf-index__list {
+      column-gap: 1.4rem;
+    }
+    .shelf-index__list li + li::before {
+      content: none;
+    }
+  }
+</style>

@@ -1,6 +1,73 @@
 ---
 import Layout from "../layouts/Layout.astro";
 
+/**
+ * Press, newest first. Grouped by year on the page.
+ * `url` is the article online; `pdf` is the local copy. The card links to
+ * `url` while it is alive and falls back to `pdf` once it is gone.
+ */
+const pressSources = [
+  {
+    year: 2026,
+    outlet: "The Conversation France",
+    logo: "/assets/images/outreach/the-conversation.png",
+    date: "8 décembre 2026",
+    title: "Gènes, protéines, ARN, microbes… Croiser toutes les données pour mieux décrypter le cancer",
+    url: "https://theconversation.com/genes-proteines-arn-microbes-croiser-toutes-les-donnees-pour-mieux-decrypter-le-cancer-285273",
+    pdf: "/assets/images/outreach/The_Conversation_France_Genes_proteines_ARN_microbes_2026.pdf",
+  },
+  {
+    year: 2026,
+    outlet: "La Gazette du Laboratoire",
+    logo: "/assets/images/outreach/la-gazette-du-labratoire.png",
+    date: "Mai 2026 · N°330, p. 27",
+    title: "Au-delà de la thèse, le fort engagement de Hugo Chenel dans la lutte contre le cancer",
+    pdf: "/assets/images/outreach/Gazette_France_MAI26_330_ALL_32_pages_P%2027.pdf",
+  },
+  {
+    year: 2025,
+    outlet: "La Gazette du Laboratoire",
+    logo: "/assets/images/outreach/la-gazette-du-labratoire.png",
+    date: "31 octobre 2025",
+    title: "Innovations in immuno-oncology\u00a0: from data to therapeutic insights",
+    subtitle: "Workshop – 16 octobre 2025 – IUCT-Oncopole, Toulouse",
+    url: "https://www.gazettelabo.fr/afrique/breves/18012Innovations-immuno-oncology.html",
+    pdf: encodeURI("/assets/images/outreach/La Gazette du LABORATOIRE AFRIQUE - Innovations in immuno-oncology _ from data to therapeutic insights Workshop – October 16th, 2025 – IUCT-Oncopole, Toulouse.pdf"),
+  },
+] as { year: number; outlet: string; logo: string; date: string; title: string; subtitle?: string; url?: string; pdf: string }[];
+
+/**
+ * Checked at build time (a static page cannot test another site from the browser).
+ * Only a clear "gone" answer (404/410) or an unreachable site counts as dead:
+ * a 403/429/5xx is more likely bot blocking or a hiccup, so the link is kept.
+ */
+async function isDead(url: string): Promise<boolean> {
+  for (const method of ["HEAD", "GET"]) {
+    try {
+      const res = await fetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(10000) });
+      if (res.status === 405 && method === "HEAD") continue;
+      return res.status === 404 || res.status === 410;
+    } catch {
+      if (method === "GET") return true;
+    }
+  }
+  return false;
+}
+
+const pressItems = await Promise.all(
+  pressSources.map(async (item) => {
+    const online = item.url && !(await isDead(item.url));
+    if (item.url && !online) console.warn(`[outreach] ${item.url} is dead, linking the PDF instead`);
+    return online
+      ? { ...item, href: item.url!, cta: "Lire l'article" }
+      : { ...item, href: item.pdf, cta: "Lire l'article (PDF)" };
+  }),
+);
+const pressYears = [...new Set(pressItems.map((i) => i.year))].map((year) => ({
+  year,
+  items: pressItems.filter((i) => i.year === year),
+}));
+
 const missionItems = [
   {
     num: "01",
@@ -38,144 +105,122 @@ const missionItems = [
     </div>
   </div>
 
-  <!-- ── 1. Apparitions Médias ── -->
-  <section class="section">
+  <!-- ── 1. Apparitions Médiatiques ── -->
+  <section class="section press" aria-labelledby="press-title">
     <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Apparitions Médias</h2>
+      <div class="section-header press-header">
+        <h2 class="section-title" id="press-title">Apparitions Médiatiques</h2>
+        <p class="press-count">
+          {pressItems.length} parutions · {pressYears[pressYears.length - 1].year}–{pressYears[0].year}
+        </p>
       </div>
 
-      <div class="media-row">
-        <div class="media-year">
-          <span class="year">2026</span>
-        </div>
-
-        <div class="media-entries">
-          <article class="media-entry">
-            <div class="media-entry-meta">
-              <img
-                src="/assets/images/outreach/la-gazette-du-labratoire.png"
-                alt="La Gazette du Laboratoire"
-                class="source-logo"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="source-badge" aria-label="La Gazette du Laboratoire logo">
-                La Gazette du Laboratoire
-              </div>
+      <ol class="press-timeline">
+        {pressYears.map(({ year, items }) => (
+          <li class="press-year">
+            <div class="press-year__label">
+              <span class="press-year__num">{year}</span>
             </div>
-            <a
-              href="/assets/images/outreach/Gazette_France_MAI26_330_ALL_32_pages_P%2027.pdf"
-              class="media-entry-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="media-entry-link-text">
-                Un parcours scientifique inspirant entre recherche et sport
-              </span>
-              <span class="media-entry-arrow">&rarr;</span>
-            </a>
-          </article>
-        </div>
-      </div>
-
-      <div class="media-row">
-        <div class="media-year">
-          <span class="year">2025</span>
-        </div>
-
-        <div class="media-entries">
-          <article class="media-entry">
-            <div class="media-entry-meta">
-              <img
-                src="/assets/images/outreach/la-gazette-du-labratoire.png"
-                alt="La Gazette du Laboratoire"
-                class="source-logo"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="source-badge" aria-label="La Gazette du Laboratoire logo">
-                La Gazette du Laboratoire
-              </div>
-            </div>
-            <a
-              href="https://www.gazettelabo.fr/afrique/breves/18012Innovations-immuno-oncology.html"
-              class="media-entry-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="media-entry-link-text">
-                Innovations in immuno-oncology : from data to therapeutic insights<br />
-                Workshop – October 16th, 2025 – IUCT-Oncopole, Toulouse
-              </span>
-              <span class="media-entry-arrow">&rarr;</span>
-            </a>
-          </article>
-        </div>
-      </div>
+            <ul class="press-list">
+              {items.map((item) => (
+                <li>
+                  <a class="press-card" href={item.href} target="_blank" rel="noopener noreferrer">
+                    <div class="press-card__masthead">
+                      <img
+                        src={item.logo}
+                        alt={item.outlet}
+                        class="press-card__logo"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="press-card__body">
+                      <p class="press-card__meta">
+                        <span class="press-card__source">{item.outlet} · <span class="press-card__date">{item.date}</span></span>
+                      </p>
+                      <h3 class="press-card__title">{item.title}</h3>
+                      {item.subtitle && <p class="press-card__subtitle">{item.subtitle}</p>}
+                      <span class="press-card__cta">
+                        {item.cta}
+                        <svg class="press-card__arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                          <path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                      <span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
   <!-- ── 2. Affiliations & Leadership ── -->
-  <section class="section section--accent">
+  <section class="section section--accent affil" aria-labelledby="affil-title">
     <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">Affiliations &amp; Leadership</h2>
+      <div class="section-header affil-header">
+        <h2 id="affil-title" class="section-title">Affiliations &amp; Leadership</h2>
+        <p class="affil-header__note">Engagement associatif · Haute‑Garonne</p>
       </div>
 
-      <!-- Ambassador block -->
-      <div class="ambassador-block">
-
-        <!-- Top: logo + identity + badge -->
-        <div class="ambassador-card">
-          <div class="ambassador-card-left">
-            <div class="org-logo-slot" aria-label="La Ligue contre le Cancer 31 logo">
-              <img
-                src="/assets/images/outreach/La_ligue.png"
-                alt="La Ligue contre le Cancer 31"
-                class="org-logo-img"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
+      <article class="affil-card">
+        <div class="affil-card__main">
+          <div class="affil-card__logo">
+            <img
+              src="/assets/images/outreach/la-ligue-31.png"
+              alt="La Ligue contre le Cancer, Haute-Garonne"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
 
-          <div class="ambassador-card-right">
-            <span class="ambassador-role-badge">Ambassadeur</span>
-            <h2 class="ambassador-org">La Ligue contre le Cancer 31</h2>
-            <p class="ambassador-desc">
+          <div class="affil-card__body">
+            <p class="affil-card__role">
+              <span class="affil-card__dot" aria-hidden="true"></span>
+              Ambassadeur
+            </p>
+            <h3 class="affil-card__org">La Ligue contre le Cancer&nbsp;31</h3>
+            <p class="affil-card__desc">
               Je suis fier d'être ambassadeur de La Ligue contre le Cancer de
               Haute-Garonne, où je m'engage à unir la recherche scientifique et le
               sport pour sensibiliser à la prévention et soutenir la lutte contre
               le cancer.
             </p>
+
             <a
               href="https://liguecancer31.fr/scientifique-et-athlete/"
-              class="ambassador-cta"
+              class="affil-link"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span class="ambassador-cta-text">Scientifique &amp; Athlète : Unir la recherche et le sport contre le cancer</span>
-              <span class="ambassador-cta-arrow">&rarr;</span>
+              <span class="affil-link__text">
+                <span class="affil-link__source">À lire sur liguecancer31.fr</span>
+                <span class="affil-link__title">Scientifique &amp; Athlète&nbsp;: unir la recherche et le sport contre le cancer</span>
+              </span>
+              <svg class="affil-link__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>
             </a>
           </div>
         </div>
 
-        <!-- Mission -->
-        <div class="mission-block">
-          <p class="mission-eyebrow">Mission</p>
-          <div class="mission-grid">
+        <div class="affil-mission">
+          <h4 class="affil-mission__eyebrow">Les missions de la Ligue</h4>
+          <ol class="affil-mission__grid">
             {missionItems.map((item) => (
-              <div class="mission-item">
-                <span class="mission-num">{item.num}</span>
-                <h3 class="mission-label">{item.label}</h3>
-                <p class="mission-body">{item.body}</p>
-              </div>
+              <li class="affil-mission__item">
+                <span class="affil-mission__num" aria-hidden="true">{item.num}</span>
+                <span class="affil-mission__label">{item.label}</span>
+                <p class="affil-mission__body">{item.body}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
-
-      </div>
+      </article>
     </div>
   </section>
 
@@ -246,235 +291,16 @@ const missionItems = [
     color: var(--text);
   }
 
-  /* ── Media section ── */
-  .media-row {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 0 3rem;
-    align-items: start;
-  }
-
-  .media-year {
-    padding-top: 0.2rem;
-  }
-
-  .year {
-    font-family: var(--font-serif);
-    font-size: 1.1rem;
-    font-weight: 400;
-    color: var(--text-muted);
-    font-style: italic;
-  }
-
-  .media-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .media-entry {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 2rem 0;
-    border-top: 1px solid var(--border);
-  }
-
-  .media-entry-meta {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .source-logo {
-    height: 64px;
-    width: auto;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-
-  :global([data-theme="dark"]) .source-logo,
-  :global(html.dark) .source-logo {
-    filter: brightness(0) invert(1);
-    mix-blend-mode: normal;
-  }
-
-  .source-badge {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    padding: 0.25rem 0.65rem;
-    border-radius: var(--radius);
-  }
-
-  .media-entry-desc {
-    font-size: 0.875rem;
-    font-weight: 300;
-    line-height: 1.7;
-    color: var(--text-muted);
-  }
-
-  .media-entry-link {
+  /* ── Press (Apparitions Médiatiques) ── */
+  .press-header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    transition: border-color 0.2s, background 0.2s;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
   }
 
-  .media-entry-link:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
-  }
-
-  .media-entry-link-text {
-    font-size: 0.9rem;
-    font-weight: 400;
-    line-height: 1.6;
-  }
-
-  .media-entry-arrow {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    color: var(--accent);
-  }
-
-  /* ── Ambassador block ── */
-  .ambassador-block {
-    display: flex;
-    flex-direction: column;
-    gap: 3rem;
-  }
-
-  .ambassador-card {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 1.75rem;
-    align-items: start;
-    padding: 3rem 3rem 3rem 0;
-    border: 1px solid var(--border);
-  }
-
-  .ambassador-card-left {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .org-logo-slot {
-    width: 320px;
-    height: 320px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .org-logo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-
-  :global([data-theme="dark"]) .org-logo-img,
-  :global(html.dark) .org-logo-img {
-    filter: brightness(0) invert(1);
-    mix-blend-mode: normal;
-  }
-
-  .ambassador-card-right {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .ambassador-role-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-light);
-    border: 1px solid var(--accent);
-    padding: 0.3rem 0.85rem;
-    border-radius: var(--radius);
-    width: fit-content;
-  }
-
-  .ambassador-org {
-    font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 400;
-    color: var(--text);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  .ambassador-desc {
-    font-size: 0.975rem;
-    font-weight: 300;
-    line-height: 1.8;
-    color: var(--text-muted);
-    max-width: 560px;
-  }
-
-  .ambassador-cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.1rem 1.5rem;
-    background: var(--text);
-    color: var(--bg);
-    border: 1px solid var(--text);
-    transition: background 0.2s, border-color 0.2s, color 0.2s;
-    margin-top: 0.5rem;
-  }
-
-  .ambassador-cta:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .ambassador-cta-text {
-    font-size: 0.9rem;
-    font-weight: 400;
-    line-height: 1.5;
-  }
-
-  .ambassador-cta-arrow {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    transition: transform 0.2s;
-  }
-
-  .ambassador-cta:hover .ambassador-cta-arrow {
-    transform: translateX(4px);
-  }
-
-  /* ── Mission ── */
-  .mission-block {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 2rem;
-    background: var(--accent-light);
-    border: 1px solid var(--border);
-  }
-
-  .mission-eyebrow {
+  .press-count {
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.1em;
@@ -482,105 +308,465 @@ const missionItems = [
     color: var(--text-muted);
   }
 
-  .mission-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-  }
-
-  .mission-item {
+  .press-timeline {
+    list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.5rem 1.75rem 1.5rem 0;
-    border-right: 1px solid var(--border);
+    gap: 3rem;
   }
 
-  .mission-item:last-child {
-    border-right: none;
-    padding-right: 0;
+  .press-year {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0 2.5rem;
+    align-items: start;
   }
 
-  .mission-item:not(:first-child) {
-    padding-left: 1.75rem;
+  .press-year__label {
+    padding-top: 0.25rem;
+    border-top: 2px solid var(--accent);
   }
 
-  .mission-num {
+  .press-year__num {
+    display: block;
+    padding-top: 0.9rem;
     font-family: var(--font-serif);
-    font-size: 1.75rem;
-    font-weight: 400;
-    color: var(--accent);
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
     line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .press-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .press-card {
+    display: grid;
+    grid-template-columns: 12.5rem 1fr;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    overflow: hidden;
+    transition:
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .press-card:hover,
+  .press-card:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.28);
+  }
+
+  :global(html.dark) .press-card:hover,
+  :global(html.dark) .press-card:focus-visible {
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.9);
+  }
+
+  .press-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Masthead: the outlet's logo on a quiet panel, like a newspaper nameplate */
+  .press-card__masthead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1.4rem;
+    background: var(--code-bg);
+    border-right: 1px solid var(--border);
+    transition: background 0.3s var(--ease);
+  }
+
+  .press-card:hover .press-card__masthead,
+  .press-card:focus-visible .press-card__masthead {
+    background: var(--accent-light);
+  }
+
+  .press-card__logo {
+    display: block;
+    width: 100%;
+    max-width: 9.5rem;
+    max-height: 3.75rem;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  :global([data-theme="dark"]) .press-card__logo,
+  :global(html.dark) .press-card__logo {
+    filter: brightness(0) invert(1);
+    mix-blend-mode: normal;
+    opacity: 0.92;
+  }
+
+  .press-card__body {
+    display: flex;
+    flex-direction: column;
+    padding: 1.6rem 1.9rem;
+    min-width: 0;
+  }
+
+  .press-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.8rem;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .press-card__source {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .press-card__date {
+    white-space: nowrap;
+  }
+
+  .press-card__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.8vw, 1.38rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-wrap: balance;
+    transition: color 0.3s var(--ease);
+  }
+
+  .press-card:hover .press-card__title,
+  .press-card:focus-visible .press-card__title {
+    color: var(--accent);
+  }
+
+  .press-card__subtitle {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
     font-style: italic;
   }
 
-  .mission-label {
-    font-size: 0.8rem;
+  .press-card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-size: 0.72rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .press-card__arrow {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .press-card:hover .press-card__arrow,
+  .press-card:focus-visible .press-card__arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press-card,
+    .press-card__arrow {
+      transition: none;
+    }
+  }
+
+  /* ── Affiliations & Leadership ── */
+  .affil-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+  }
+
+  .affil-header__note {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .affil-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 20px 50px -34px rgba(0, 0, 0, 0.35);
+  }
+
+  .affil-card__main {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem;
+  }
+
+  /* The logo has a white background: give it a white tile in both themes */
+  .affil-card__logo {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .affil-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .affil-card__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .affil-card__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .affil-card__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-light);
+  }
+
+  .affil-card__org {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  .affil-card__desc {
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--text-muted);
+    max-width: 36rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .affil-link {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 36rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    color: var(--text);
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .affil-link:hover,
+  .affil-link:focus-visible {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .affil-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .affil-link__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .affil-link__source {
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .affil-link__title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    transition: color 0.25s var(--ease);
+  }
+
+  .affil-link:hover .affil-link__title,
+  .affil-link:focus-visible .affil-link__title {
+    color: var(--accent);
+  }
+
+  .affil-link__arrow {
+    flex-shrink: 0;
+    color: var(--accent);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .affil-link:hover .affil-link__arrow,
+  .affil-link:focus-visible .affil-link__arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* Mission band along the bottom of the card */
+  .affil-mission {
+    padding: 2.25rem 3rem 2.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--code-bg);
+  }
+
+  .affil-mission__eyebrow {
+    margin-bottom: 1.5rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .affil-mission__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .affil-mission__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--accent);
+  }
+
+  .affil-mission__num {
+    font-family: var(--font-serif);
+    font-size: 2.25rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .affil-mission__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--text);
   }
 
-  .mission-body {
-    font-size: 0.875rem;
+  .affil-mission__body {
+    font-size: 0.9rem;
     font-weight: 300;
-    line-height: 1.65;
+    line-height: 1.6;
     color: var(--text-muted);
   }
 
-  /* ── Responsive ── */
-  @media (max-width: 768px) {
-    .media-row {
+  @media (prefers-reduced-motion: reduce) {
+    .affil-link,
+    .affil-link__title,
+    .affil-link__arrow {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .affil-card__main {
+      grid-template-columns: 12rem 1fr;
+      gap: 2rem;
+      padding: 2.25rem;
+    }
+    .affil-mission {
+      padding: 2rem 2.25rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .affil-card__main {
       grid-template-columns: 1fr;
-      gap: 1.5rem;
+      gap: 1.75rem;
+      padding: 1.5rem;
     }
-
-    .media-year {
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
+    .affil-card__logo {
+      width: 7.5rem;
+      padding: 0.9rem;
     }
-
-    .mission-grid {
+    .affil-mission {
+      padding: 1.5rem;
+    }
+    .affil-mission__grid {
       grid-template-columns: 1fr;
+      gap: 1.25rem;
     }
-
-    .mission-item {
-      border-right: none;
-      border-bottom: 1px solid var(--border);
-      padding: 1.25rem 0;
+    .affil-mission__item {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr;
+      gap: 0.25rem 0.75rem;
+      padding-top: 0.9rem;
     }
-
-    .mission-item:last-child {
-      border-bottom: none;
+    .affil-mission__num {
+      grid-row: span 2;
+      font-size: 1.75rem;
     }
-
-    .mission-item:not(:first-child) {
-      padding-left: 0;
-    }
-
-    .ambassador-card {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      padding: 1.75rem;
-      border: 1px solid var(--border);
-    }
-
-    .ambassador-card-left {
-      justify-content: center;
-    }
-
-    .org-logo-slot {
-      width: 200px;
-      height: 200px;
-    }
-
-    .media-entry-link {
-      padding: 1rem 1.25rem;
+    .affil-link {
       gap: 1rem;
     }
   }
 
+  /* ── Responsive ── */
   @media (max-width: 640px) {
     .page-hero {
       padding: 4rem 0 3rem;
@@ -590,34 +776,48 @@ const missionItems = [
       padding: 3.5rem 0;
     }
 
-    .mission-block {
-      padding: 1.5rem;
-    }
-
     .section-header {
       margin-bottom: 2rem;
       padding-bottom: 1.25rem;
     }
+  }
 
-    .media-entry {
-      padding: 1.5rem 0;
+  @media (max-width: 900px) {
+    .press-year {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
     }
-
-    .media-entry-meta {
-      gap: 0.75rem;
-    }
-
-    .source-logo {
-      height: 48px;
-    }
-
-    .ambassador-cta {
-      padding: 0.9rem 1.25rem;
+    .press-year__label {
+      display: flex;
+      align-items: baseline;
       gap: 1rem;
     }
+    .press-year__num {
+      font-size: 2rem;
+    }
+  }
 
-    .ambassador-cta-text {
-      font-size: 0.85rem;
+  @media (max-width: 640px) {
+    .press-timeline {
+      gap: 3rem;
+    }
+    .press-card {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .press-card__masthead {
+      padding: 1.25rem 1.5rem;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      justify-content: flex-start;
+    }
+    .press-card__logo {
+      max-width: 9.5rem;
+      max-height: 2.75rem;
+      object-position: left center;
+    }
+    .press-card__body {
+      padding: 1.5rem 1.4rem 1.6rem;
     }
   }
 </style>

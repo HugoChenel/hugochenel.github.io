@@ -1,0 +1,226 @@
+---
+import { fallbackCoverUrl, type Book } from "../../data/bookshelf";
+
+interface Props {
+  book: Book;
+  /** Position in its grid, used to stagger the entrance animation. */
+  index?: number;
+  /** Load the image eagerly (first visible row). */
+  eager?: boolean;
+}
+
+const { book, index = 0, eager = false } = Astro.props;
+const { title, author, coverUrl, externalUrl, originalTitle } = book;
+// Rendering depends only on having an image: audit metadata (coverStatus, edition) never hides a cover.
+// Order: local file → original source (on error) → typographic placeholder.
+const primarySrc = coverUrl ?? fallbackCoverUrl(book);
+const secondarySrc = coverUrl ? fallbackCoverUrl(book) : undefined;
+const onError =
+  "var f=this.dataset.fallback;if(f){this.removeAttribute('data-fallback');this.src=f;}else{this.parentElement.classList.add('is-broken');}";
+
+const alt = `Cover of ${title} by ${author}`;
+const Tag = externalUrl ? "a" : "div";
+const linkProps = externalUrl
+  ? { href: externalUrl, target: "_blank", rel: "noopener noreferrer" }
+  : {};
+---
+
+<li class="shelf-card" style={`--i: ${index}`}>
+  <Tag class:list={["shelf-card__inner", { "is-link": externalUrl }]} {...linkProps}>
+    <div class="shelf-card__cover">
+      <div class="shelf-card__placeholder" aria-hidden="true">
+        <span class="shelf-card__ph-title">{title}</span>
+        <span class="shelf-card__ph-author">{author}</span>
+      </div>
+      {primarySrc && (
+      <img
+        class="shelf-card__img"
+        src={primarySrc}
+        data-fallback={secondarySrc}
+        alt={alt}
+        width="400"
+        height="600"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        onload="this.parentElement.classList.add('is-loaded')"
+        onerror={onError}
+      />
+      )}
+    </div>
+    <h3 class="shelf-card__title" title={originalTitle ? `${title} (${originalTitle})` : title}>{title}</h3>
+    <p class="shelf-card__author" title={author}>{author}</p>
+    {externalUrl && <span class="sr-only"> (opens in a new tab)</span>}
+  </Tag>
+</li>
+
+<style>
+  .shelf-card {
+    min-width: 0;
+  }
+
+  .shelf-card__inner {
+    display: block;
+    color: inherit;
+    border-radius: var(--radius);
+  }
+
+  .shelf-card__inner:focus-visible {
+    outline-offset: 6px;
+  }
+
+  /*
+   * The frame reserves a 2:3 slot (no layout shift). Each cover keeps its own
+   * proportions and stands on a shared baseline, like books on a shelf.
+   */
+  .shelf-card__cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .shelf-card__img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius);
+    /* hairline so pale covers keep their edge on the page */
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.06),
+      0 1px 2px rgba(0, 0, 0, 0.04);
+    transition:
+      transform 0.45s var(--ease),
+      box-shadow 0.45s var(--ease);
+  }
+  :global(html.dark) .shelf-card__img {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .is-broken .shelf-card__img {
+    display: none;
+  }
+
+  /* ── Placeholder: visible while loading, and if an image ever fails ── */
+  .shelf-card__placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12% 11%;
+    border-radius: var(--radius);
+    background:
+      linear-gradient(to right, rgba(0, 0, 0, 0.05) 0 3px, transparent 3px),
+      var(--code-bg);
+    color: var(--text);
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .is-loaded .shelf-card__placeholder {
+    opacity: 0;
+  }
+
+  .shelf-card__ph-title {
+    font-family: var(--font-serif);
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-snug);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .shelf-card__ph-author {
+    font-size: 0.6rem;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: var(--leading-ui);
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Hover: an understated lift ── */
+  .is-link:hover .shelf-card__img,
+  .is-link:focus-visible .shelf-card__img {
+    transform: translateY(-5px);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.05),
+      0 14px 28px -14px rgba(0, 0, 0, 0.35);
+  }
+  :global(html.dark) .is-link:hover .shelf-card__img,
+  :global(html.dark) .is-link:focus-visible .shelf-card__img {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 14px 28px -14px rgba(0, 0, 0, 0.8);
+  }
+
+  /* ── Caption ── */
+  .shelf-card__title {
+    margin-top: 0.95rem;
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 400;
+    line-height: 1.28;
+    letter-spacing: var(--tracking-snug);
+    color: var(--text);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color var(--transition);
+  }
+
+  .is-link:hover .shelf-card__title {
+    color: var(--accent);
+  }
+
+  .shelf-card__author {
+    margin-top: 0.35rem;
+    font-size: 0.66rem;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    line-height: var(--leading-ui);
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 480px) {
+    .shelf-card__title {
+      font-size: 0.92rem;
+    }
+    .shelf-card__author {
+      font-size: 0.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shelf-card__img {
+      transform: none !important;
+    }
+  }
+</style>

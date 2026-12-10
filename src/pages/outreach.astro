@@ -3,9 +3,17 @@ import Layout from "../layouts/Layout.astro";
 
 /**
  * Press, newest first. Grouped by year on the page.
+ * An article republished by other outlets is shown as one block: the original,
+ * then one row per outlet listed in `reprints`.
  * `url` is the article online; `pdf` is the local copy. The card links to
  * `url` while it is alive and falls back to `pdf` once it is gone.
  */
+type Reprint = { outlet: string; logo: string; logoDark?: "invert"; date: string; url: string; pdf: string };
+type PressSource = {
+  year: number; outlet: string; logo: string; logoDark?: "invert"; date: string;
+  title: string; subtitle?: string; url?: string; pdf: string; reprints?: Reprint[];
+};
+
 const pressSources = [
   {
     year: 2026,
@@ -15,6 +23,23 @@ const pressSources = [
     title: "Gènes, protéines, ARN, microbes… Croiser toutes les données pour mieux décrypter le cancer",
     url: "https://theconversation.com/genes-proteines-arn-microbes-croiser-toutes-les-donnees-pour-mieux-decrypter-le-cancer-285273",
     pdf: "/assets/images/outreach/The_Conversation_France_Genes_proteines_ARN_microbes_2026.pdf",
+    reprints: [
+      {
+        outlet: "What's Up Doc",
+        logo: "/assets/images/outreach/whats-up-doc.png",
+        logoDark: "invert",
+        date: "9 décembre 2026",
+        url: "https://www.whatsupdoc-lemag.fr/article/genes-proteines-arn-microbes-croiser-toutes-les-donnees-pour-mieux-decrypter-le-cancer",
+        pdf: "/assets/images/outreach/Whats_Up_Doc_Genes_proteines_ARN_microbes_2026.pdf",
+      },
+      {
+        outlet: "The Epoch Times",
+        logo: "/assets/images/outreach/epoch-times.png",
+        date: "9 décembre 2026",
+        url: "https://www.epochtimes.fr/genes-proteines-arn-microbes-croiser-toutes-les-donnees-pour-mieux-decrypter-le-cancer-3409267.html",
+        pdf: "/assets/images/outreach/Epoch_Times_Genes_proteines_ARN_microbes_2026.pdf",
+      },
+    ],
   },
   {
     year: 2026,
@@ -34,7 +59,7 @@ const pressSources = [
     url: "https://www.gazettelabo.fr/afrique/breves/18012Innovations-immuno-oncology.html",
     pdf: encodeURI("/assets/images/outreach/La Gazette du LABORATOIRE AFRIQUE - Innovations in immuno-oncology _ from data to therapeutic insights Workshop – October 16th, 2025 – IUCT-Oncopole, Toulouse.pdf"),
   },
-] as { year: number; outlet: string; logo: string; date: string; title: string; subtitle?: string; url?: string; pdf: string }[];
+] as PressSource[];
 
 /**
  * Checked at build time (a static page cannot test another site from the browser).
@@ -54,14 +79,26 @@ async function isDead(url: string): Promise<boolean> {
   return false;
 }
 
+/** Online page while it is alive, local PDF otherwise. */
+async function resolveLink(url: string | undefined, pdf: string) {
+  const online = !!url && !(await isDead(url));
+  if (url && !online) console.warn(`[outreach] ${url} is dead, linking the PDF instead`);
+  // "(PDF)" only flags a fallback copy; an article that only exists as a PDF reads normally
+  return { href: online ? url! : pdf, isFallback: !!url && !online };
+}
+
 const pressItems = await Promise.all(
   pressSources.map(async (item) => {
-    const online = item.url && !(await isDead(item.url));
-    if (item.url && !online) console.warn(`[outreach] ${item.url} is dead, linking the PDF instead`);
-    // "(PDF)" only flags a fallback copy; an article that only exists as a PDF reads normally
-    return online
-      ? { ...item, href: item.url!, cta: "Lire l'article" }
-      : { ...item, href: item.pdf, cta: item.url ? "Lire l'article (PDF)" : "Lire l'article" };
+    const link = await resolveLink(item.url, item.pdf);
+    const reprints = await Promise.all(
+      (item.reprints ?? []).map(async (r) => ({ ...r, ...(await resolveLink(r.url, r.pdf)) })),
+    );
+    return {
+      ...item,
+      href: link.href,
+      cta: link.isFallback ? "Lire l'article (PDF)" : "Lire l'article",
+      reprints: reprints.map((r) => ({ ...r, cta: r.isFallback ? "Lire l'article (PDF)" : "Lire l'article" })),
+    };
   }),
 );
 /** Ambassador article: online page, with a local PDF copy as backup. */
@@ -131,13 +168,13 @@ const missionItems = [
             </div>
             <ul class="press-list">
               {items.map((item) => (
-                <li>
-                  <a class="press-card" href={item.href} target="_blank" rel="noopener noreferrer">
+                <li class:list={["press-entry", item.reprints.length > 0 && "press-group"]}>
+                  <article class="press-card">
                     <div class="press-card__masthead">
                       <img
                         src={item.logo}
                         alt={item.outlet}
-                        class="press-card__logo"
+                        class:list={["press-card__logo", item.logoDark === "invert" && "press-card__logo--invert"]}
                         loading="lazy"
                         decoding="async"
                       />
@@ -146,17 +183,50 @@ const missionItems = [
                       <p class="press-card__meta">
                         <span class="press-card__source">{item.outlet} · <span class="press-card__date">{item.date}</span></span>
                       </p>
-                      <h3 class="press-card__title">{item.title}</h3>
+                      <h3 class="press-card__title">
+                        <a class="press-card__link" href={item.href} target="_blank" rel="noopener noreferrer">
+                          {item.title}<span class="sr-only"> ({item.outlet}, s'ouvre dans un nouvel onglet)</span>
+                        </a>
+                      </h3>
                       {item.subtitle && <p class="press-card__subtitle">{item.subtitle}</p>}
-                      <span class="press-card__cta">
+                      <span class="press-card__cta" aria-hidden="true">
                         {item.cta}
-                        <svg class="press-card__arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                        <svg class="press-card__arrow" viewBox="0 0 16 16" width="14" height="14">
                           <path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                       </span>
-                      <span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>
                     </div>
-                  </a>
+                  </article>
+
+                  {item.reprints.map((r) => (
+                    <article class="press-card press-card--reprint">
+                      <div class="press-card__masthead">
+                        <img
+                          src={r.logo}
+                          alt={r.outlet}
+                          class:list={["press-card__logo", r.logoDark === "invert" && "press-card__logo--invert"]}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
+                      <div class="press-card__body">
+                        <p class="press-card__meta">
+                          <span class="press-card__source">{r.outlet} · <span class="press-card__date">{r.date}</span></span>
+                        </p>
+                        <p class="press-card__title press-card__title--reprint">
+                          <a class="press-card__link" href={r.href} target="_blank" rel="noopener noreferrer">
+                            Republié depuis The Conversation France<span class="sr-only"> ({r.outlet}, s'ouvre dans un nouvel onglet)</span>
+                          </a>
+                        </p>
+                        <span class="press-card__cta" aria-hidden="true">
+                          {r.cta}
+                          <svg class="press-card__arrow" viewBox="0 0 16 16" width="14" height="14">
+                          <path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        </span>
+                      </div>
+                    </article>
+                  ))}
                 </li>
               ))}
             </ul>
@@ -336,6 +406,7 @@ const missionItems = [
   }
 
   .press-card {
+    position: relative;
     display: grid;
     grid-template-columns: 12.5rem 1fr;
     background: var(--bg);
@@ -348,18 +419,18 @@ const missionItems = [
       box-shadow 0.3s var(--ease);
   }
 
-  .press-card:hover,
-  .press-card:focus-visible {
+  .press-card:has(.press-card__link:hover),
+  .press-card:has(.press-card__link:focus-visible) {
     border-color: var(--accent);
     box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.28);
   }
 
-  :global(html.dark) .press-card:hover,
-  :global(html.dark) .press-card:focus-visible {
+  :global(html.dark) .press-card:has(.press-card__link:hover),
+  :global(html.dark) .press-card:has(.press-card__link:focus-visible) {
     box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.9);
   }
 
-  .press-card:focus-visible {
+  .press-card:has(.press-card__link:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
@@ -375,8 +446,8 @@ const missionItems = [
     transition: background 0.3s var(--ease);
   }
 
-  .press-card:hover .press-card__masthead,
-  .press-card:focus-visible .press-card__masthead {
+  .press-card:has(.press-card__link:hover) .press-card__masthead,
+  .press-card:has(.press-card__link:focus-visible) .press-card__masthead {
     background: var(--accent-light);
   }
 
@@ -394,6 +465,77 @@ const missionItems = [
     filter: brightness(0) invert(1);
     mix-blend-mode: normal;
     opacity: 0.92;
+  }
+
+  /* Logos drawn as light text in a dark box: a plain inversion keeps them readable */
+  :global([data-theme="dark"]) .press-card__logo--invert,
+  :global(html.dark) .press-card__logo--invert {
+    filter: invert(1);
+  }
+
+  /* The title link covers the whole card, so the card reads as one link */
+  .press-card__link {
+    color: inherit;
+    outline: none;
+  }
+
+  .press-card__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* An article and its republications: rows joined into one block */
+  .press-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .press-group .press-card + .press-card {
+    margin-top: -1px;
+  }
+
+  .press-group .press-card:not(:first-child) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .press-group .press-card:not(:last-child) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* The hovered row's border sits above its neighbours */
+  .press-group .press-card:has(.press-card__link:hover),
+  .press-group .press-card:has(.press-card__link:focus-visible) {
+    z-index: 2;
+  }
+
+  /* Republication rows: same layout, a step down in size */
+  .press-card--reprint .press-card__masthead {
+    padding: 0.75rem 1.4rem;
+  }
+
+  .press-card--reprint .press-card__logo {
+    max-width: 6.5rem;
+    max-height: 2.2rem;
+  }
+
+  .press-card--reprint .press-card__body {
+    padding: 0.85rem 1.9rem;
+  }
+
+  .press-card--reprint .press-card__meta {
+    margin-bottom: 0.3rem;
+  }
+
+  .press-card__title.press-card__title--reprint {
+    font-size: clamp(1rem, 1.3vw, 1.08rem);
+  }
+
+  .press-card--reprint .press-card__cta {
+    padding-top: 0.5rem;
   }
 
   .press-card__body {
@@ -436,8 +578,8 @@ const missionItems = [
     transition: color 0.3s var(--ease);
   }
 
-  .press-card:hover .press-card__title,
-  .press-card:focus-visible .press-card__title {
+  .press-card:has(.press-card__link:hover) .press-card__title,
+  .press-card:has(.press-card__link:focus-visible) .press-card__title {
     color: var(--accent);
   }
 
@@ -465,8 +607,8 @@ const missionItems = [
     transition: transform 0.3s var(--ease);
   }
 
-  .press-card:hover .press-card__arrow,
-  .press-card:focus-visible .press-card__arrow {
+  .press-card:has(.press-card__link:hover) .press-card__arrow,
+  .press-card:has(.press-card__link:focus-visible) .press-card__arrow {
     transform: translate(2px, -2px);
   }
 
@@ -794,5 +936,18 @@ const missionItems = [
     .press-card__body {
       padding: 1.5rem 1.4rem 1.6rem;
     }
+    .press-card--reprint .press-card__masthead {
+      padding: 0.75rem 1.5rem;
+    }
+    .press-card--reprint .press-card__logo {
+      max-height: 1.8rem;
+    }
+    .press-card--reprint .press-card__body {
+      padding: 0.9rem 1.4rem 1rem;
+    }
+    .press-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
   }
 </style>

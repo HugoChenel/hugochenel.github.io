@@ -797,6 +797,12 @@ const GOATCOUNTER_CODE = "hugochenel";
     }
   }
 
+
+  /* Narrowest phones: tighter spacing so the theme button stays on screen */
+  @media (max-width: 360px) {
+    .nav-right { gap: 1rem; }
+  }
+
   @media (max-width: 640px) {
     /* Reveal animation is unreliable on mobile — show all sections immediately */
     .reveal {

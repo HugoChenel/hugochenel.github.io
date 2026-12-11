@@ -67,11 +67,11 @@ const featured = [
         </div>
         <div class="hero-photo-wrap">
           <img
-            src="/assets/images/profile_pic.JPG"
+            src="/assets/images/profile/IMG_1822_C_hero.jpg"
             alt="Hugo Chenel"
             class="hero-photo"
-            width="2000"
-            height="1333"
+            width="897"
+            height="638"
             fetchpriority="high"
             decoding="async"
           />
@@ -252,33 +252,31 @@ const featured = [
 
   .hero-photo-wrap {
     flex-shrink: 0;
-    width: 320px;
-    height: 420px;
+    width: 450px;
+    height: 486px;
     position: relative;
     overflow: hidden;
     animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
   }
 
-  /* Feathered edges */
-  .hero-photo-wrap::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-      linear-gradient(to bottom, var(--bg) 0%, transparent 20%, transparent 80%, var(--bg) 100%),
-      linear-gradient(to right,  var(--bg) 0%, transparent 15%, transparent 85%, var(--bg) 100%);
-  }
 
   .hero-photo {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 60%;
+    object-position: 47% center;
     display: block;
-    transform: scale(2.4);
-    transform-origin: center 65%;
+    transform: scale(1);
+    transform-origin: 48% 50%;
+    /* Feathered edges, on the photo itself so they follow it at any zoom */
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 8%, #000 78%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    mask-composite: intersect;
     filter: grayscale(20%);
     transition: filter 0.5s var(--ease), transform 0.7s var(--ease);
   }
@@ -286,7 +284,7 @@ const featured = [
   /* Micro-delight 2: photo comes to life on hover */
   .hero-photo-wrap:hover .hero-photo {
     filter: grayscale(0%);
-    transform: scale(2.46);
+    transform: scale(1.03);
   }
 
   :global(html.dark) .hero-photo {
@@ -295,7 +293,7 @@ const featured = [
 
   :global(html.dark) .hero-photo-wrap:hover .hero-photo {
     filter: grayscale(5%) brightness(0.88) contrast(1.05);
-    transform: scale(2.46);
+    transform: scale(1.03);
   }
 
   .hero-eyebrow {
@@ -856,6 +854,28 @@ const featured = [
   }
 
   /* ── Responsive ── */
+  /* Mid-size screens: a smaller photo so it fits beside the heading */
+  /* Up to 1400px the heading is smaller, leaving room for a wider photo */
+  @media (max-width: 1400px) {
+    .hero-photo-wrap {
+      width: 490px;
+    }
+  }
+
+  @media (max-width: 1150px) {
+    .hero-photo-wrap {
+      width: 400px;
+      height: 384px;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .hero-photo-wrap {
+      width: 300px;
+      height: 289px;
+    }
+  }
+
   @media (max-width: 768px) {
     .hero {
       padding: 5.5rem 0 4.5rem;
@@ -866,9 +886,13 @@ const featured = [
       gap: 2.5rem;
     }
 
+    /* Phones and small tablets: the photo spans the text column,
+       with the same proportions as on desktop */
     .hero-photo-wrap {
-      width: 150px;
-      height: 195px;
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      aspect-ratio: 450 / 486;
     }
 
     .hero-role {

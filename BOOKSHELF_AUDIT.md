@@ -6,15 +6,15 @@ Audit of the 96 books on `/bookshelf`, completed 2026-12-09. Every entry was che
 
 | | |
 |---|---|
-| Total books | 96 |
-| Verified covers | 96 |
+| Total books | 100 |
+| Verified covers | 100 |
 | Missing covers (unverified, placeholder shown) | 0 |
 | Covers changed in this audit | 57 |
 | …of which were wrong (wrong edition, partial or shared volume, audiobook, ebook, sticker, film still, magazine, title page, wrong language) | 25 |
 | …improved for edition preference or traceability | 32 |
 | Low-resolution covers (source under 250 px) | 5 |
-| Covers with an ISBN | 90 |
-| Image sources | Open Library Covers API: 91 · Wikipedia / Wikimedia Commons: 3 · Author’s official site: 1 · Publisher’s site: 1 |
+| Covers with an ISBN | 94 |
+| Image sources | Open Library Covers API: 94 · Wikipedia / Wikimedia Commons: 4 · Author’s official site: 1 · Publisher’s site: 1 |
 
 ## Method
 
@@ -29,13 +29,23 @@ Covers are stored in `public/images/bookshelf/`. The data lives in `src/data/boo
 
 **Rendering policy.** `coverStatus` and `edition` are audit metadata only and never hide a cover. Each card shows its local file; if that fails to load it retries the original source (`coverSourceUrl`, Open Library `-L` rendition or Wikimedia), and only then shows a title-and-author placeholder.
 
+**Catalogue change (2026-12-13, Hughes).** *Howard Hughes: His Life and Madness* (Barlett & Steele; first published 1979 as *Empire*) was added at the end of Biography, using the W. W. Norton 2004 paperback cover (Open Library OL3305986M). The 1979 *Empire* hardcover scans on Open Library show only the bare cloth binding and were rejected.
+
+**Catalogue change (2026-12-13, Tesla).** *Wizard: The Life and Times of Nikola Tesla* (Marc J. Seifer) was added to Biography after *Memoirs*, using the 1996 first-edition hardcover cover (Open Library OL8612509M).
+
+**Catalogue change (2026-12-13, Alexander).** *Alexander the Great* by Robin Lane Fox was replaced by *Alexander the Great* by Philip Freeman, using the Simon & Schuster 2011 hardcover cover (Open Library OL24880665M; the record's larger scan is a title page and was rejected).
+
+**Catalogue change (2026-12-13, Biography).** *Personal Narrative of a Pilgrimage to Al-Madinah and Meccah* (Burton) was replaced by *The Highly Civilized Man: Richard Burton and the Victorian World* (Dane Kennedy), using the Harvard University Press 2005 hardcover cover (Open Library OL3420489M).
+
+**Catalogue change (2026-12-13).** *Lifespan* (David A. Sinclair) and *Ending Aging* (Aubrey de Grey) were added to Science. *Lifespan* uses the Thorsons 2019 paperback cover (the Atria hardcover scan on Open Library is only 144 px). For *Ending Aging*, the only Open Library image (2007 St. Martin's Press hardcover) is a title page and was rejected; the Wikipedia cover reads "With a new afterword", which identifies the 2008 St. Martin's Griffin paperback.
+
 **Catalogue change (2026-12-09).** *Eudemian Ethics* and *Magna Moralia* were removed at the owner's request and replaced by *Politics* (Aristotle); *Metaphysics* was already on the shelf. The *Politics* cover (Oxford World's Classics, 2009, ISBN 9780199538737) was checked the same way as the others.
 
 ## Outstanding verification issues
 
 - **Edition compromises** (authentic cover of the right work, but not the preferred edition): *Molecular Biology of the Cell* (a large-format textbook) has its plain side margins trimmed to 2:3; *Stealing Fire* has no recorded publisher, year or ISBN (the author's site does not state them).
 - **Low resolution** (authentic, but soft on high-density screens): Discourses (128 px), The Red Book (194 px), Napoleon: A Life (224 px), Steve Jobs (163 px), Churchill: Walking with Destiny (256 px). No sharper scan of the same edition was available.
-- **Partial volumes** (the work is published in several volumes; the cover is the first): The World as Will and Representation, Personal Narrative of a Pilgrimage to Al-Madinah and Meccah, Memoirs.
+- **Partial volumes** (the work is published in several volumes; the cover is the first): The World as Will and Representation, Memoirs.
 - Most Open Library scans are 290–350 px wide (the largest held for those editions). The 400 px target was met wherever a larger scan existed.
 
 ## Covers corrected in this audit
@@ -93,7 +103,6 @@ Covers are stored in `public/images/bookshelf/`. The data lives in `src/data/boo
 - **Elon Musk** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
 - **Steve Jobs** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
 - **The Rise of Theodore Roosevelt** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
-- **Personal Narrative of a Pilgrimage to Al-Madinah and Meccah** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
 - **Memoirs** — Was the French Pléiade *Mémoires* for an English-listed title → Prion English edition.
 - **The Snowball: Warren Buffett and the Business of Life** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
 - **Surely You're Joking, Mr. Feynman!** — Replaced a Wikipedia lead image (no edition identifier) with an edition traceable by ISBN.
@@ -156,65 +165,69 @@ Covers are stored in `public/images/bookshelf/`. The data lives in `src/data/boo
 | 45 | On the Origin of Species | Charles Darwin | Oxford University Press, USA | 1998 | English | 9780192834386 | [Open Library](https://openlibrary.org/books/OL7384050M) · [image](https://covers.openlibrary.org/b/id/119196.jpg) | ✅ verified |
 | 46 | A Brief History of Time | Stephen Hawking | Bantam Books | 1988 | English | 9780553053401 | [Open Library](https://openlibrary.org/books/OL7816640M) · [image](https://covers.openlibrary.org/b/id/367792.jpg) | ✅ verified |
 | 47 | The Black Swan | Nassim Nicholas Taleb | Random House | 2007 | English | 9781400063512 | [Open Library](https://openlibrary.org/books/OL8363756M) · [image](https://covers.openlibrary.org/b/id/746472.jpg) | ✅ verified |
-| 48 | Why We Sleep | Matthew Walker | Allen Lane | 2017 | — | 9780241269060 | [Open Library](https://openlibrary.org/books/OL28416821M) · [image](https://covers.openlibrary.org/b/id/10316416.jpg) | ✅ verified |
-| 49 | The Blank Slate | Steven Pinker | Viking Adult | 2002 | English | 9780670031511 | [Open Library](https://openlibrary.org/books/OL7641193M) · [image](https://covers.openlibrary.org/b/id/400293.jpg) | ✅ verified |
+| 48 | The Blank Slate | Steven Pinker | Viking Adult | 2002 | English | 9780670031511 | [Open Library](https://openlibrary.org/books/OL7641193M) · [image](https://covers.openlibrary.org/b/id/400293.jpg) | ✅ verified |
+| 49 | The Evolution of Desire | David M. Buss | Basic Books | 2003 | English | 9780465008025 | [Open Library](https://openlibrary.org/books/OL7593133M) · [image](https://covers.openlibrary.org/b/id/298280.jpg) | ✅ verified |
 | 50 | Stealing Fire | Steven Kotler & Jamie Wheal | — | — | English | — | [Author's site](https://www.stevenkotler.com/books/stealing-fire) · [image](https://cdn.prod.website-files.com/67e41b0dbc9978222660ab9a/67e41b0dbc9978222660ac8a_Stealing%20Fire.webp) | ✅ verified |
-| 51 | The Evolution of Desire | David M. Buss | Basic Books | 2003 | English | 9780465008025 | [Open Library](https://openlibrary.org/books/OL7593133M) · [image](https://covers.openlibrary.org/b/id/298280.jpg) | ✅ verified |
+| 51 | Ending Aging | Aubrey de Grey | St. Martin's Griffin | 2008 | English | 9780312367077 | [Wikipedia](https://en.wikipedia.org/wiki/Ending_Aging) · [image](https://upload.wikimedia.org/wikipedia/en/c/c2/Ending_Aging.jpg) | ✅ verified |
+| 52 | Why We Sleep | Matthew Walker | Allen Lane | 2017 | — | 9780241269060 | [Open Library](https://openlibrary.org/books/OL28416821M) · [image](https://covers.openlibrary.org/b/id/10316416.jpg) | ✅ verified |
+| 53 | Lifespan | David A. Sinclair | Thorsons | 2019 | English | 9780008380328 | [Open Library](https://openlibrary.org/books/OL28530815M) · [image](https://covers.openlibrary.org/b/id/10326965.jpg) | ✅ verified |
 
 ### Literature & Novels
 
 | # | Title | Author | Cover edition | Year | Lang. | ISBN | Source | Status |
 |---|---|---|---|---|---|---|---|---|
-| 52 | The Iliad | Homer | W. W. Norton & Company, Inc. | 2023 | English | 9781324076148 | [Open Library](https://openlibrary.org/books/OL49950451M) · [image](https://covers.openlibrary.org/b/id/14546467.jpg) | ✅ verified |
-| 53 | The Odyssey | Homer | Norton | 2017 | English | 9780393089059 | [Open Library](https://openlibrary.org/books/OL26401674M) · [image](https://covers.openlibrary.org/b/id/8100018.jpg) | ✅ verified |
-| 54 | In Search of Lost Time | Marcel Proust | Standard Ebooks | 2023 | English | — | [Open Library](https://openlibrary.org/books/OL51733531M) · [image](https://covers.openlibrary.org/b/id/14634155.jpg) | ✅ verified |
-| 55 | The Brothers Karamazov | Fyodor Dostoevsky | Everyman's Library Ltd | 1997 | English | 9781857150704 | [Open Library](https://openlibrary.org/books/OL8998454M) · [image](https://covers.openlibrary.org/b/id/908572.jpg) | ✅ verified |
-| 56 | War and Peace | Leo Tolstoy | Penguin Classics | 2006 | English | 9780143039990 | [Open Library](https://openlibrary.org/books/OL7361811M) · [image](https://covers.openlibrary.org/b/id/111565.jpg) | ✅ verified |
-| 57 | The Red and the Black | Stendhal | Penguin Classics | 2002 | English | 0140447644 | [Open Library](https://openlibrary.org/books/OL3702414M) · [image](https://covers.openlibrary.org/b/id/104272.jpg) | ✅ verified |
-| 58 | The Divine Comedy | Dante Alighieri | Oxford University Press | 2008 | English | 9780199535644 | [Open Library](https://openlibrary.org/books/OL23158818M) · [image](https://covers.openlibrary.org/b/id/10629494.jpg) | ✅ verified |
-| 59 | The Count of Monte Cristo | Alexandre Dumas | Oxford University Press, USA | 1991 | English | 9780192827159 | [Open Library](https://openlibrary.org/books/OL7383853M) · [image](https://covers.openlibrary.org/b/id/118709.jpg) | ✅ verified |
-| 60 | Faust | Johann Wolfgang von Goethe | W. W. Norton | 2000 | English | 9780393972825 | [Open Library](https://openlibrary.org/books/OL7458920M) · [image](https://covers.openlibrary.org/b/id/252749.jpg) | ✅ verified |
-| 61 | The Picture of Dorian Gray | Oscar Wilde | Penguin Books | 2003 | English | 9780141439570 | [Open Library](https://openlibrary.org/books/OL3701357M) · [image](https://covers.openlibrary.org/b/id/15259210.jpg) | ✅ verified |
-| 62 | Foundation | Isaac Asimov | Spectra, Bantam Books | 1991 | English | 9780553293357 | [Open Library](https://openlibrary.org/books/OL7825249M) · [image](https://covers.openlibrary.org/b/id/9300825.jpg) | ✅ verified |
-| 63 | Neuromancer | William Gibson | Ace Books | 1984 | English | 9780441569571 | [Open Library](https://openlibrary.org/books/OL26772744M) · [image](https://covers.openlibrary.org/b/id/8423829.jpg) | ✅ verified |
-| 64 | Atlas Shrugged | Ayn Rand | Signet | 1996 | English | 9780451191144 | [Open Library](https://openlibrary.org/books/OL24739808M) · [image](https://covers.openlibrary.org/b/id/6793507.jpg) | ✅ verified |
-| 65 | Brave New World | Aldous Huxley | Vintage | 2004 | English | 9780099477464 | [Open Library](https://openlibrary.org/books/OL9273490M) · [image](https://covers.openlibrary.org/b/id/11270166.jpg) | ✅ verified |
-| 66 | 1984 | George Orwell | Penguin Books | 2011 | English | 9780143440314 | [Open Library](https://openlibrary.org/books/OL42959392M) · [image](https://covers.openlibrary.org/b/id/15255318.jpg) | ✅ verified |
-| 67 | Lost Illusions | Honoré de Balzac | Penguin | 1971 | English / French | 0140442510 | [Open Library](https://openlibrary.org/books/OL4424266M) · [image](https://covers.openlibrary.org/b/id/103808.jpg) | ✅ verified |
-| 68 | Around the World in Eighty Days | Jules Verne | Penguin Books | 2004 | English | 9780140449068 | [Open Library](https://openlibrary.org/books/OL3383804M) · [image](https://covers.openlibrary.org/b/id/104335.jpg) | ✅ verified |
-| 69 | Gargantua and Pantagruel | François Rabelais | Penguin Classics | 1955 | — | 9780140440478 | [Open Library](https://openlibrary.org/books/OL7355059M) · [image](https://covers.openlibrary.org/b/id/103633.jpg) | ✅ verified |
-| 70 | Journey to the End of the Night | Louis-Ferdinand Céline | New Directions | 1983 | English | 0811208478 | [Open Library](https://openlibrary.org/books/OL47449455M) · [image](https://covers.openlibrary.org/b/id/14052635.jpg) | ✅ verified |
-| 71 | Madame Bovary | Gustave Flaubert | Penguin Classics | 2003 | English | 9780140449129 | [Open Library](https://openlibrary.org/books/OL22815322M) · [image](https://covers.openlibrary.org/b/id/9267027.jpg) | ✅ verified |
-| 72 | Don Quixote | Miguel de Cervantes | Penguin Putnam | 2003 | English | 9780142437230 | [Open Library](https://openlibrary.org/books/OL22070067M) · [image](https://covers.openlibrary.org/b/id/12137158.jpg) | ✅ verified |
-| 73 | Les Misérables | Victor Hugo | Penguin Classics (Clothbound) | 2012 | English | 9781846140495 | [Open Library](https://openlibrary.org/books/OL27629937M) · [image](https://covers.openlibrary.org/b/id/12667829.jpg) | ✅ verified |
-| 74 | Self-Reliance | Ralph Waldo Emerson | Peter Pauper Press | 1967 | English | — | [Open Library](https://openlibrary.org/books/OL24453888M) · [image](https://covers.openlibrary.org/b/id/14845607.jpg) | ✅ verified |
-| 75 | The Myth of Sisyphus | Albert Camus | Penguin Books Canada Ltd. | 2005 | — | 9780141023991 | [Open Library](https://openlibrary.org/books/OL7358725M) · [image](https://covers.openlibrary.org/b/id/107463.jpg) | ✅ verified |
-| 76 | Dangerous Liaisons | Pierre Choderlos de Laclos | Penguin Classics | 2007 | English | 9780140449570 | [Open Library](https://openlibrary.org/books/OL7355501M) · [image](https://covers.openlibrary.org/b/id/104377.jpg) | ✅ verified |
-| 77 | Cyrano de Bergerac | Edmond Rostand | Oxford University Press (Oxford World's Classics) | 2008 | English | 9780199539239 | [Open Library](https://openlibrary.org/books/OL23023656M) · [image](https://covers.openlibrary.org/b/id/11701676.jpg) | ✅ verified |
+| 54 | The Iliad | Homer | W. W. Norton & Company, Inc. | 2023 | English | 9781324076148 | [Open Library](https://openlibrary.org/books/OL49950451M) · [image](https://covers.openlibrary.org/b/id/14546467.jpg) | ✅ verified |
+| 55 | The Odyssey | Homer | Norton | 2017 | English | 9780393089059 | [Open Library](https://openlibrary.org/books/OL26401674M) · [image](https://covers.openlibrary.org/b/id/8100018.jpg) | ✅ verified |
+| 56 | In Search of Lost Time | Marcel Proust | Standard Ebooks | 2023 | English | — | [Open Library](https://openlibrary.org/books/OL51733531M) · [image](https://covers.openlibrary.org/b/id/14634155.jpg) | ✅ verified |
+| 57 | The Brothers Karamazov | Fyodor Dostoevsky | Everyman's Library Ltd | 1997 | English | 9781857150704 | [Open Library](https://openlibrary.org/books/OL8998454M) · [image](https://covers.openlibrary.org/b/id/908572.jpg) | ✅ verified |
+| 58 | War and Peace | Leo Tolstoy | Penguin Classics | 2006 | English | 9780143039990 | [Open Library](https://openlibrary.org/books/OL7361811M) · [image](https://covers.openlibrary.org/b/id/111565.jpg) | ✅ verified |
+| 59 | The Red and the Black | Stendhal | Penguin Classics | 2002 | English | 0140447644 | [Open Library](https://openlibrary.org/books/OL3702414M) · [image](https://covers.openlibrary.org/b/id/104272.jpg) | ✅ verified |
+| 60 | The Divine Comedy | Dante Alighieri | Oxford University Press | 2008 | English | 9780199535644 | [Open Library](https://openlibrary.org/books/OL23158818M) · [image](https://covers.openlibrary.org/b/id/10629494.jpg) | ✅ verified |
+| 61 | The Count of Monte Cristo | Alexandre Dumas | Oxford University Press, USA | 1991 | English | 9780192827159 | [Open Library](https://openlibrary.org/books/OL7383853M) · [image](https://covers.openlibrary.org/b/id/118709.jpg) | ✅ verified |
+| 62 | Faust | Johann Wolfgang von Goethe | W. W. Norton | 2000 | English | 9780393972825 | [Open Library](https://openlibrary.org/books/OL7458920M) · [image](https://covers.openlibrary.org/b/id/252749.jpg) | ✅ verified |
+| 63 | The Picture of Dorian Gray | Oscar Wilde | Penguin Books | 2003 | English | 9780141439570 | [Open Library](https://openlibrary.org/books/OL3701357M) · [image](https://covers.openlibrary.org/b/id/15259210.jpg) | ✅ verified |
+| 64 | Foundation | Isaac Asimov | Spectra, Bantam Books | 1991 | English | 9780553293357 | [Open Library](https://openlibrary.org/books/OL7825249M) · [image](https://covers.openlibrary.org/b/id/9300825.jpg) | ✅ verified |
+| 65 | Neuromancer | William Gibson | Ace Books | 1984 | English | 9780441569571 | [Open Library](https://openlibrary.org/books/OL26772744M) · [image](https://covers.openlibrary.org/b/id/8423829.jpg) | ✅ verified |
+| 66 | Atlas Shrugged | Ayn Rand | Signet | 1996 | English | 9780451191144 | [Open Library](https://openlibrary.org/books/OL24739808M) · [image](https://covers.openlibrary.org/b/id/6793507.jpg) | ✅ verified |
+| 67 | Brave New World | Aldous Huxley | Vintage | 2004 | English | 9780099477464 | [Open Library](https://openlibrary.org/books/OL9273490M) · [image](https://covers.openlibrary.org/b/id/11270166.jpg) | ✅ verified |
+| 68 | 1984 | George Orwell | Penguin Books | 2011 | English | 9780143440314 | [Open Library](https://openlibrary.org/books/OL42959392M) · [image](https://covers.openlibrary.org/b/id/15255318.jpg) | ✅ verified |
+| 69 | Lost Illusions | Honoré de Balzac | Penguin | 1971 | English / French | 0140442510 | [Open Library](https://openlibrary.org/books/OL4424266M) · [image](https://covers.openlibrary.org/b/id/103808.jpg) | ✅ verified |
+| 70 | Around the World in Eighty Days | Jules Verne | Penguin Books | 2004 | English | 9780140449068 | [Open Library](https://openlibrary.org/books/OL3383804M) · [image](https://covers.openlibrary.org/b/id/104335.jpg) | ✅ verified |
+| 71 | Gargantua and Pantagruel | François Rabelais | Penguin Classics | 1955 | — | 9780140440478 | [Open Library](https://openlibrary.org/books/OL7355059M) · [image](https://covers.openlibrary.org/b/id/103633.jpg) | ✅ verified |
+| 72 | Journey to the End of the Night | Louis-Ferdinand Céline | New Directions | 1983 | English | 0811208478 | [Open Library](https://openlibrary.org/books/OL47449455M) · [image](https://covers.openlibrary.org/b/id/14052635.jpg) | ✅ verified |
+| 73 | Madame Bovary | Gustave Flaubert | Penguin Classics | 2003 | English | 9780140449129 | [Open Library](https://openlibrary.org/books/OL22815322M) · [image](https://covers.openlibrary.org/b/id/9267027.jpg) | ✅ verified |
+| 74 | Don Quixote | Miguel de Cervantes | Penguin Putnam | 2003 | English | 9780142437230 | [Open Library](https://openlibrary.org/books/OL22070067M) · [image](https://covers.openlibrary.org/b/id/12137158.jpg) | ✅ verified |
+| 75 | Les Misérables | Victor Hugo | Penguin Classics (Clothbound) | 2012 | English | 9781846140495 | [Open Library](https://openlibrary.org/books/OL27629937M) · [image](https://covers.openlibrary.org/b/id/12667829.jpg) | ✅ verified |
+| 76 | Self-Reliance | Ralph Waldo Emerson | Peter Pauper Press | 1967 | English | — | [Open Library](https://openlibrary.org/books/OL24453888M) · [image](https://covers.openlibrary.org/b/id/14845607.jpg) | ✅ verified |
+| 77 | The Myth of Sisyphus | Albert Camus | Penguin Books Canada Ltd. | 2005 | — | 9780141023991 | [Open Library](https://openlibrary.org/books/OL7358725M) · [image](https://covers.openlibrary.org/b/id/107463.jpg) | ✅ verified |
+| 78 | Dangerous Liaisons | Pierre Choderlos de Laclos | Penguin Classics | 2007 | English | 9780140449570 | [Open Library](https://openlibrary.org/books/OL7355501M) · [image](https://covers.openlibrary.org/b/id/104377.jpg) | ✅ verified |
+| 79 | Cyrano de Bergerac | Edmond Rostand | Oxford University Press (Oxford World's Classics) | 2008 | English | 9780199539239 | [Open Library](https://openlibrary.org/books/OL23023656M) · [image](https://covers.openlibrary.org/b/id/11701676.jpg) | ✅ verified |
 
 ### Biography
 
 | # | Title | Author | Cover edition | Year | Lang. | ISBN | Source | Status |
 |---|---|---|---|---|---|---|---|---|
-| 78 | Napoleon: A Life | Andrew Roberts | Viking | 2014 | English | 9780670025329 | [Open Library](https://openlibrary.org/books/OL26884776M) · [image](https://covers.openlibrary.org/b/id/9133218.jpg) | ✅ verified · low-res |
-| 79 | Confessions | St. Augustine | Oxford University Press | 2008 | English | 9780199537822 | [Open Library](https://openlibrary.org/books/OL23154103M) · [image](https://covers.openlibrary.org/b/id/12489722.jpg) | ✅ verified |
-| 80 | Leonardo da Vinci | Walter Isaacson | Simon & Schuster | 2017 | English | 9781501139154 | [Open Library](https://openlibrary.org/books/OL27102596M) · [image](https://covers.openlibrary.org/b/id/8740542.jpg) | ✅ verified |
-| 81 | Story of My Life | Giacomo Casanova | Penguin Books | 2001 | English | 0140439153 | [Open Library](https://openlibrary.org/books/OL3942244M) · [image](https://covers.openlibrary.org/b/id/103572.jpg) | ✅ verified |
-| 82 | Wind, Sand and Stars | Antoine de Saint-Exupéry | Harvest Books | 2002 | English | 9780156027496 | [Open Library](https://openlibrary.org/books/OL7365545M) · [image](https://covers.openlibrary.org/b/id/115615.jpg) | ✅ verified |
-| 83 | Elon Musk | Walter Isaacson | Simon & Schuster | 2023 | English | 9781982181284 | [Open Library](https://openlibrary.org/books/OL48244766M) · [image](https://covers.openlibrary.org/b/id/14420016.jpg) | ✅ verified |
-| 84 | Steve Jobs | Walter Isaacson | Simon & Schuster | 2011 | English | 9781451648539 | [Open Library](https://openlibrary.org/books/OL24981637M) · [image](https://covers.openlibrary.org/b/id/6901315.jpg) | ✅ verified · low-res |
-| 85 | Memoirs from Beyond the Grave | François-René de Chateaubriand | Tradition | — | English | — | [Publisher's site](https://tradition.st/memoirs-from-beyond-the-grave/) · [image](https://tradition.st/wp-content/uploads/2024/07/Chateaubriand-768x1152.png) | ✅ verified |
-| 86 | The Doors of Perception | Aldous Huxley | Chatto & Windus (UK) / Harper & Row (US) | 1954 | English | — | [Wikimedia](https://en.wikipedia.org/wiki/File:DoorsofPerception.jpg) | ✅ verified |
-| 87 | Churchill: Walking with Destiny | Andrew Roberts | Allen Lane | 2018 | English | 9780241205631 | [Wikimedia](https://en.wikipedia.org/wiki/File:Churchill_(Andrew_Roberts_book_cover).jpg) | ✅ verified · low-res |
-| 88 | The Rise of Theodore Roosevelt | Edmund Morris | Modern Library | 2001 | English | 0375756787 | [Open Library](https://openlibrary.org/books/OL3945800M) · [image](https://covers.openlibrary.org/b/id/230304.jpg) | ✅ verified |
-| 89 | Alexander the Great | Robin Lane Fox | Penguin Books Ltd | 2004 | — | 9780141020761 | [Open Library](https://openlibrary.org/books/OL7358623M) · [image](https://covers.openlibrary.org/b/id/107286.jpg) | ✅ verified |
-| 90 | Personal Narrative of a Pilgrimage to Al-Madinah and Meccah | Sir Richard Francis Burton | Dover Publications | 1964 | — | 9780486212173 | [Open Library](https://openlibrary.org/books/OL25953939M) · [image](https://covers.openlibrary.org/b/id/7452599.jpg) | ✅ verified |
-| 91 | Memoirs | Duc de Saint-Simon | Prion | 2000 | — | 9781853753527 | [Open Library](https://openlibrary.org/books/OL8981025M) · [image](https://covers.openlibrary.org/b/id/903383.jpg) | ✅ verified |
-| 92 | The Snowball: Warren Buffett and the Business of Life | Alice Schroeder | Bloomsbury Publishing PLC | 2008 | — | 9780747598367 | [Open Library](https://openlibrary.org/books/OL32736919M) · [image](https://covers.openlibrary.org/b/id/11363161.jpg) | ✅ verified |
-| 93 | Autobiography of a Yogi | Paramahansa Yogananda | Crystal Clarity Publishers | 2003 | English | 9781565891081 | [Open Library](https://openlibrary.org/books/OL8667003M) · [image](https://covers.openlibrary.org/b/id/805449.jpg) | ✅ verified |
-| 94 | Surely You're Joking, Mr. Feynman! | Richard P. Feynman | W. W. Norton & Company | 1997 | English | 9780393316049 | [Open Library](https://openlibrary.org/books/OL7453403M) · [image](https://covers.openlibrary.org/b/id/249301.jpg) | ✅ verified |
-| 95 | Poor Charlie's Almanack | Charles T. Munger, edited by Peter D. Kaufman | Stripe Press | 2023 | English | 9781953953230 | [Open Library](https://openlibrary.org/books/OL53001409M) · [image](https://covers.openlibrary.org/b/id/15101646.jpg) | ✅ verified |
-| 96 | Extreme Ownership | Jocko Willink & Leif Babin | Macmillan Us | 2018 | — | 9781250270962 | [Open Library](https://openlibrary.org/books/OL28321311M) · [image](https://covers.openlibrary.org/b/id/10250457.jpg) | ✅ verified |
+| 80 | Napoleon: A Life | Andrew Roberts | Viking | 2014 | English | 9780670025329 | [Open Library](https://openlibrary.org/books/OL26884776M) · [image](https://covers.openlibrary.org/b/id/9133218.jpg) | ✅ verified · low-res |
+| 81 | Confessions | St. Augustine | Oxford University Press | 2008 | English | 9780199537822 | [Open Library](https://openlibrary.org/books/OL23154103M) · [image](https://covers.openlibrary.org/b/id/12489722.jpg) | ✅ verified |
+| 82 | Leonardo da Vinci | Walter Isaacson | Simon & Schuster | 2017 | English | 9781501139154 | [Open Library](https://openlibrary.org/books/OL27102596M) · [image](https://covers.openlibrary.org/b/id/8740542.jpg) | ✅ verified |
+| 83 | Story of My Life | Giacomo Casanova | Penguin Books | 2001 | English | 0140439153 | [Open Library](https://openlibrary.org/books/OL3942244M) · [image](https://covers.openlibrary.org/b/id/103572.jpg) | ✅ verified |
+| 84 | Wind, Sand and Stars | Antoine de Saint-Exupéry | Harvest Books | 2002 | English | 9780156027496 | [Open Library](https://openlibrary.org/books/OL7365545M) · [image](https://covers.openlibrary.org/b/id/115615.jpg) | ✅ verified |
+| 85 | Elon Musk | Walter Isaacson | Simon & Schuster | 2023 | English | 9781982181284 | [Open Library](https://openlibrary.org/books/OL48244766M) · [image](https://covers.openlibrary.org/b/id/14420016.jpg) | ✅ verified |
+| 86 | Steve Jobs | Walter Isaacson | Simon & Schuster | 2011 | English | 9781451648539 | [Open Library](https://openlibrary.org/books/OL24981637M) · [image](https://covers.openlibrary.org/b/id/6901315.jpg) | ✅ verified · low-res |
+| 87 | Memoirs from Beyond the Grave | François-René de Chateaubriand | Tradition | — | English | — | [Publisher's site](https://tradition.st/memoirs-from-beyond-the-grave/) · [image](https://tradition.st/wp-content/uploads/2024/07/Chateaubriand-768x1152.png) | ✅ verified |
+| 88 | The Doors of Perception | Aldous Huxley | Chatto & Windus (UK) / Harper & Row (US) | 1954 | English | — | [Wikimedia](https://en.wikipedia.org/wiki/File:DoorsofPerception.jpg) | ✅ verified |
+| 89 | Churchill: Walking with Destiny | Andrew Roberts | Allen Lane | 2018 | English | 9780241205631 | [Wikimedia](https://en.wikipedia.org/wiki/File:Churchill_(Andrew_Roberts_book_cover).jpg) | ✅ verified · low-res |
+| 90 | The Rise of Theodore Roosevelt | Edmund Morris | Modern Library | 2001 | English | 0375756787 | [Open Library](https://openlibrary.org/books/OL3945800M) · [image](https://covers.openlibrary.org/b/id/230304.jpg) | ✅ verified |
+| 91 | Alexander the Great | Philip Freeman | Simon & Schuster | 2011 | English | 9781416592808 | [Open Library](https://openlibrary.org/books/OL24880665M) · [image](https://covers.openlibrary.org/b/id/14648736.jpg) | ✅ verified |
+| 92 | The Highly Civilized Man: Richard Burton and the Victorian World | Dane Kennedy | Harvard University Press | 2005 | English | 0674018621 | [Open Library](https://openlibrary.org/books/OL3420489M) · [image](https://covers.openlibrary.org/b/id/412481.jpg) | ✅ verified |
+| 93 | Memoirs | Duc de Saint-Simon | Prion | 2000 | — | 9781853753527 | [Open Library](https://openlibrary.org/books/OL8981025M) · [image](https://covers.openlibrary.org/b/id/903383.jpg) | ✅ verified |
+| 94 | Wizard: The Life and Times of Nikola Tesla | Marc J. Seifer | Citadel | 1996 | English | 9781559723299 | [Open Library](https://openlibrary.org/books/OL8612509M) · [image](https://covers.openlibrary.org/b/id/788140.jpg) | ✅ verified |
+| 95 | The Snowball: Warren Buffett and the Business of Life | Alice Schroeder | Bloomsbury Publishing PLC | 2008 | — | 9780747598367 | [Open Library](https://openlibrary.org/books/OL32736919M) · [image](https://covers.openlibrary.org/b/id/11363161.jpg) | ✅ verified |
+| 96 | Autobiography of a Yogi | Paramahansa Yogananda | Crystal Clarity Publishers | 2003 | English | 9781565891081 | [Open Library](https://openlibrary.org/books/OL8667003M) · [image](https://covers.openlibrary.org/b/id/805449.jpg) | ✅ verified |
+| 97 | Surely You're Joking, Mr. Feynman! | Richard P. Feynman | W. W. Norton & Company | 1997 | English | 9780393316049 | [Open Library](https://openlibrary.org/books/OL7453403M) · [image](https://covers.openlibrary.org/b/id/249301.jpg) | ✅ verified |
+| 98 | Poor Charlie's Almanack | Charles T. Munger, edited by Peter D. Kaufman | Stripe Press | 2023 | English | 9781953953230 | [Open Library](https://openlibrary.org/books/OL53001409M) · [image](https://covers.openlibrary.org/b/id/15101646.jpg) | ✅ verified |
+| 99 | Extreme Ownership | Jocko Willink & Leif Babin | Macmillan Us | 2018 | — | 9781250270962 | [Open Library](https://openlibrary.org/books/OL28321311M) · [image](https://covers.openlibrary.org/b/id/10250457.jpg) | ✅ verified |
+| 100 | Howard Hughes: His Life and Madness | Donald L. Barlett & James B. Steele | W. W. Norton | 2004 | English | 0393326020 | [Open Library](https://openlibrary.org/books/OL3305986M) · [image](https://covers.openlibrary.org/b/id/250784.jpg) | ✅ verified |
 
 ## Notes per entry
 
@@ -246,7 +259,6 @@ Covers are stored in `public/images/bookshelf/`. The data lives in `src/data/boo
 - **Memoirs from Beyond the Grave** — Switched to an English edition at the owner's request (English titles and English-edition covers throughout). English edition from its publisher's site (tradition.st), whose cover carries the English title; the page states no year or ISBN, and whether it is complete is not stated. Replaces the French Pléiade tome I.
 - **The Doors of Perception** — Wikipedia captions it 'First edition, published in 1954'; the infobox lists both 1954 publishers without saying which jacket this is. No ISBN (pre-ISBN). Chosen because modern editions bundle Heaven and Hell.
 - **Churchill: Walking with Destiny** — Wikipedia captions it 'First edition hardcover image'; publisher and ISBN from the article infobox (ISBN confirmed on Open Library as Churchill: Walking with Destiny, 2018). Non-free file, hosted at low resolution.
-- **Personal Narrative of a Pilgrimage to Al-Madinah and Meccah** — Volume One of the two-volume Dover edition (the cover reads "In Two Volumes — Volume One").
 - **Memoirs** — Volume One (1691–1709) of the Prion English edition (Lucy Norton translation); English edition preferred to the French Pléiade.
 - **Poor Charlie's Almanack** — Switched from the near-square Donning coffee-table edition to the portrait Stripe Press 2023 hardcover so the cover matches the shelf's proportions. Image from Open Library record OL53001409M (no ISBN on it); ISBN from the matching Stripe Press 2023 record OL42816926M.
 - **Extreme Ownership** — Later edition with new foreword; the "#1 New York Times Bestseller" band is printed on the jacket, and the mark across "EX" is the SEAL trident of the design.

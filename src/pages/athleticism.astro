@@ -159,6 +159,7 @@ const competitionGroups = [
       { label: "FFA", href: "https://www.athle.fr/athletes/690124/resultats" },
     ],
     races: [
+      { event: "La corrida de Noël de Toulouse", date: "2026", result: "16th / 791", href: "https://resultat.chrono-start.net/static/race/5939/ranking+export=pdf" },
       { event: "Trail Urbain Aliocema Run", date: "2026", result: "5th / 158", href: "https://resultat.chrono-start.net/static/race/5547/ranking+export=pdf" },
       { event: "Corrida pédestre de Toulouse", date: "2026", result: "51st / 1059", href: "https://resultat.chrono-start.net/static/race/5437/ranking+export=pdf" },
       { event: "La Ronde du Printemps", date: "2026", result: "24th / 252", href: "https://resultat.chrono-start.net/static/race/5204/ranking+export=pdf" },
@@ -412,7 +413,7 @@ const trainingTools = [
               <div class="results-list">
                 {"tabs" in g && <p class="comp-empty" hidden>No race in this category yet.</p>}
                 {g.races.map((c) => (
-                  <a href={c.href} target="_blank" rel="noopener" class="result-item" data-category={"category" in c ? c.category : undefined} hidden={"tabs" in g && "category" in c && c.category !== g.tabs?.[0]}>
+                  <a href={c.href} target="_blank" rel="noopener noreferrer" class="result-item" data-category={"category" in c ? c.category : undefined} hidden={"tabs" in g && "category" in c && c.category !== g.tabs?.[0]}>
                     <div class="result-left">
                       {c.flag ? (
                         <>

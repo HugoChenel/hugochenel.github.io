@@ -25,6 +25,13 @@ const pressSources = [
     pdf: "/assets/images/outreach/The_Conversation_France_Genes_proteines_ARN_microbes_2026.pdf",
     reprints: [
       {
+        outlet: "VIDAL",
+        logo: "/assets/images/outreach/vidal.png",
+        date: "12 décembre 2026",
+        url: "https://www.vidal.fr/actualites/38711-genes-proteines-arn-microbes-croiser-toutes-les-donnees-pour-mieux-decrypter-le-cancer.html",
+        pdf: "/assets/images/outreach/VIDAL_Genes_proteines_ARN_microbes_2026.pdf",
+      },
+      {
         outlet: "What's Up Doc",
         logo: "/assets/images/outreach/whats-up-doc.png",
         logoDark: "invert",
@@ -70,8 +77,10 @@ async function isDead(url: string): Promise<boolean> {
   for (const method of ["HEAD", "GET"]) {
     try {
       const res = await fetch(url, { method, redirect: "follow", signal: AbortSignal.timeout(10000) });
-      if (res.status === 405 && method === "HEAD") continue;
-      return res.status === 404 || res.status === 410;
+      const gone = res.status === 404 || res.status === 410;
+      // Some sites (e.g. VIDAL) answer HEAD with 404 but serve the page on GET: confirm with GET.
+      if (method === "HEAD" && (gone || res.status === 405)) continue;
+      return gone;
     } catch {
       if (method === "GET") return true;
     }
@@ -530,8 +539,13 @@ const missionItems = [
     margin-bottom: 0.3rem;
   }
 
+  /* "Republié depuis…": a quiet note, not a headline */
   .press-card__title.press-card__title--reprint {
-    font-size: clamp(1rem, 1.3vw, 1.08rem);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-style: italic;
+    letter-spacing: normal;
+    color: var(--text-muted);
   }
 
   .press-card--reprint .press-card__cta {
